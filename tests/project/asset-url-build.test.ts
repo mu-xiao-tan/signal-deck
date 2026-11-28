@@ -37,7 +37,7 @@ beforeAll(async () => {
     path.join(root, 'entry.js'),
     `import { resolveAssetUrl, resolveAppUrl } from '@nocobase/app-client';
 globalThis.resolvedUrls = {
-  asset: resolveAssetUrl('/assets/logo.png?size=2#preview'),
+  asset: resolveAssetUrl('/assets/favicon.svg?size=2#preview'),
   external: resolveAssetUrl('https://images.example.com/logo.png'),
   api: resolveAppUrl('/api'),
 };`,
@@ -94,7 +94,7 @@ describe('asset URLs in the application build', () => {
         };
         runInNewContext(chunk.code, browser);
         expect(browser.resolvedUrls).toEqual({
-          asset: `${cdn ?? `${mount}/`}assets/logo.png?size=2#preview`,
+          asset: `${cdn ?? `${mount}/`}assets/favicon.svg?size=2#preview`,
           external: 'https://images.example.com/logo.png',
           api: `${mount}/api`,
         });
