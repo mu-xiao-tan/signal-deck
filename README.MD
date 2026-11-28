@@ -2,6 +2,8 @@
 
 信号台是一个状态显示面板项目。当前仓库基于 NocoBase 3 Default 模板初始化，复用其数据库、认证和权限等基础服务，尚未包含状态面板业务功能。
 
+产品范围、数据接入、面板、预警及分阶段验收见[需求分析与实施规划](docs/requirements.md)。
+
 A full-stack NocoBase 3 application. The server runs on `@nocobase/app-server` and the browser client is React with shadcn/ui and Tailwind CSS.
 
 You own everything in this directory. Add pages, API routes, database tables, and business logic directly here — this is your application's source code, not a framework you extend from the outside.
