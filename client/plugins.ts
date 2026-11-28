@@ -44,16 +44,15 @@ const clientPlugins: AppClientPlugins = defineClientPlugins([
   restrictionRules(),
   databaseExplorer(),
   users(),
-  apiKeys(),
+  apiKeys({ routes: false }),
   i18n(),
   auditLabels(),
-  notificationInApp(),
-  notification(),
+  notificationInApp({ inboxRoute: false, headerButton: false }),
+  notification({ settingsPage: false, preferencesPage: false }),
   file(),
   scheduler(),
-  mail({ routes: { mail: false, mailTeam: false } }),
-  // The Agent panel and ✦ in the header, the conversation page, System settings › AI and Personal settings › Agent.
-  agents(),
+  mail({ workspaceRoutes: false }),
+  agents({ chatRoutes: false, headerAction: false, panel: false }),
   foundation(),
 ]);
 

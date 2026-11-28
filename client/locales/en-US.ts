@@ -11,6 +11,53 @@ const enUS = {
   // The application's copy goes here, one group per feature. A shared group such as `navigation` is extended by
   // spreading the system one first, `navigation: { ...systemEnUS.navigation, orders: 'Orders' }`, since a group
   // written here replaces the system group of the same name rather than merging with it.
+  app: { ...systemEnUS.app, title: 'Signal Deck' },
+  'navigation.brandHome': 'Signal Deck home',
+  'auth.brandTitle': 'See what needs your attention',
+  'auth.brandDescription':
+    'A lightweight status board for websites, applications, servers, and scheduled jobs.',
+  signalDeckHome: {
+    description: 'A lightweight status board and personal alerting platform.',
+  },
+  profile: {
+    title: 'Profile',
+    description: 'Manage the name and avatar shown in this application.',
+    name: 'Display name',
+    nameRequired: 'Enter a display name.',
+    avatar: 'Avatar',
+    avatarHint: 'Choose a JPEG, PNG or WebP image up to 10 MB.',
+    changeAvatar: 'Upload avatar',
+    removeAvatar: 'Remove avatar',
+    cropTitle: 'Crop avatar',
+    cropHint:
+      'Drag or use the arrow keys to position the image. Adjust the zoom below.',
+    cropArea: 'Image position',
+    zoom: 'Zoom',
+    saveAvatar: 'Save avatar',
+    avatarSaved: 'Avatar updated.',
+    invalidImage: 'Choose a readable JPEG, PNG or WebP image up to 10 MB.',
+    avatarFailed: 'Could not save your avatar. Try again.',
+    saved: 'Profile saved.',
+    failed: 'Could not save your profile. Try again.',
+  },
+  accountInvitations: {
+    title: 'User invitations',
+    description:
+      'Invite a person to this application. Assign roles from Users after they join.',
+    email: 'Email address',
+    submit: 'Invite user',
+    existingUser:
+      'This email already belongs to a user. No invitation was sent.',
+    emailSent: 'Invitation email sent. You can also share the link privately.',
+    linkOnly: 'Email was not sent. Share this invitation link privately.',
+    unavailable:
+      'No shareable link was returned. Check the invitation or try again.',
+    link: 'Invitation link',
+    copy: 'Copy link',
+    copied: 'Invitation link copied.',
+    copyFailed: 'Could not copy the link. Select and copy it manually.',
+    failed: 'Could not create an invitation. Check the address and try again.',
+  },
 };
 
 /**

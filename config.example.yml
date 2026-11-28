@@ -71,19 +71,19 @@ client:
   personalSettings:
     openMode: page
   app:
-    title: NocoBase
+    title: Signal Deck
     # Defaults apply only when no valid browser-local choice is saved.
     # defaultColorScheme: system # light | dark | system
     # defaultTheme: compact # ID from client/theme/theme-presets.ts
 
 users:
   # The first administrator, created only when seeding an empty user table. Changing these values later does not
-  # reset an existing account. Replace the password before exposing the application. INITIAL_ADMIN_USERNAME,
-  # INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD set them from the environment instead.
+  # reset an existing account. Set a unique password before the first start (or supply INITIAL_ADMIN_PASSWORD).
+  # INITIAL_ADMIN_USERNAME and INITIAL_ADMIN_EMAIL override the other fields.
   initialAdmin:
     username: nocobase # 3–30 letters, digits, underscores or dots; stored lowercase
     email: admin@nocobase.com # stored lowercase; also signs in
-    password: admin123
+    password: ''
 
 # Master keys for what the application encrypts at rest — stored credentials and API keys, OAuth tokens — and from
 # which the sign-in and session keys are derived. The first key is current; the others only decrypt. To rotate, put a
@@ -147,6 +147,7 @@ auth:
   # Existing inline auth.email and AUTH_EMAIL_* remain supported for compatibility.
   emailAndPassword:
     enabled: true
+    disableSignUp: true # Accounts are created or invited by an authorized administrator.
     autoSignIn: true
   session:
     storeSessionInDatabase: true

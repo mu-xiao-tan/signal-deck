@@ -19,7 +19,6 @@ import {
   authorizationClientToken,
 } from '@nocobase/app-plugin-authorization/client';
 import {
-  act,
   fireEvent,
   render,
   screen,
@@ -33,17 +32,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BackButton } from '#components/back-button';
 import { AppRouter } from '../../client/routing/app-router.tsx';
 import { AppThemeProvider } from '../../client/theme/index.ts';
-
-vi.mock('../../package.json', () => ({
-  default: {
-    name: 'team-portal',
-    version: '9.0.0',
-    nocobase: {
-      templatePackage: '@nocobase/app-template-enterprise',
-      defaultTemplateVersion: '1.2.3',
-    },
-  },
-}));
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -102,17 +90,12 @@ describe('application shell', () => {
     expect(
       screen.queryByRole('link', { name: 'Settings' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('Build reliable business systems')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'NocoBase' })).toHaveAttribute(
-      'href',
-      'https://www.nocobase.com',
-    );
     expect(
-      screen.getByText('NocoBase', { selector: 'a' }).parentElement,
-    ).toHaveTextContent('AI + NocoBase');
+      within(sidebar()).queryByText('Build reliable business systems'),
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByText('Based on the Enterprise template v1.2.3'),
-    ).toBeVisible();
+      within(sidebar()).queryByRole('link', { name: 'NocoBase' }),
+    ).not.toBeInTheDocument();
     // shadcn's edge rail, with a translated label in place of its built-in one.
     expect(
       screen.getByRole('button', { name: 'Expand or collapse navigation' }),
@@ -215,27 +198,9 @@ describe('application shell', () => {
     expect(
       await screen.findByRole('button', { name: 'Expand navigation' }),
     ).toHaveAttribute('aria-pressed', 'true');
-    // The footer keeps only its shield; focusing it shows the slogan and version.
-    const footerIcon = screen.getByRole('img', {
-      name: 'AI + NocoBase Build reliable business systems Based on the Enterprise template v1.2.3',
-    });
-    act(() => footerIcon.focus());
     expect(
-      await screen.findByText('Based on the Enterprise template v1.2.3', {
-        selector: '[data-slot="tooltip-content"] span',
-      }),
-    ).toBeVisible();
-
-    expect(
-      screen.getByText('AI + NocoBase', {
-        selector: '[data-slot="tooltip-content"] span',
-      }),
-    ).toBeVisible();
-    expect(
-      screen.getByText('Build reliable business systems', {
-        selector: '[data-slot="tooltip-content"] span',
-      }),
-    ).toBeVisible();
+      within(sidebar).queryByRole('img', { name: /AI \+ NocoBase/ }),
+    ).not.toBeInTheDocument();
 
     // The edge rail switches the mode back.
     fireEvent.click(
@@ -247,9 +212,6 @@ describe('application shell', () => {
         'expanded',
       ),
     );
-    expect(
-      screen.queryByRole('img', { name: /AI \+ NocoBase/ }),
-    ).not.toBeInTheDocument();
   });
 
   it('opens and closes the mobile navigation without changing the route', async () => {
@@ -273,8 +235,8 @@ describe('application shell', () => {
     });
     expect(drawer).toBeVisible();
     expect(
-      within(drawer).getByText('Based on the Enterprise template v1.2.3'),
-    ).toBeVisible();
+      within(drawer).queryByText(/^Based on the .+ template v/),
+    ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Close navigation' }));
     await waitFor(() =>
       expect(

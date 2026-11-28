@@ -1,11 +1,7 @@
 import type { ReactElement } from 'react';
 import { cn } from 'cn';
 
-import {
-  BRAND_MARK_PATH,
-  BRAND_MARK_TRANSLATE,
-  BRAND_MARK_VIEW_BOX,
-} from './brand-mark-geometry';
+import { BRAND_MARK_PATH, BRAND_MARK_VIEW_BOX } from './brand-mark-geometry';
 
 /** Decorative brand geometry; kept outside page content and hidden from assistive technology. */
 export function BrandWatermark({
@@ -24,9 +20,7 @@ export function BrandWatermark({
       )}
       fill='currentColor'
     >
-      <g transform={BRAND_MARK_TRANSLATE}>
-        <path d={BRAND_MARK_PATH} />
-      </g>
+      <path d={BRAND_MARK_PATH} />
     </svg>
   );
 }

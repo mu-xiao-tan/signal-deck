@@ -294,6 +294,7 @@ it('places database browsing in System and hides its card when access is denied'
     'systemSettings.account',
     [
       ['settingsUsers', '/settings/users'],
+      ['userInvitations', '/settings/user-invitations'],
       ['permissionManagement', '/settings/roles'],
     ],
   ];

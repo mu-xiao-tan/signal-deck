@@ -63,6 +63,11 @@ describe('Personal settings navigation', () => {
       auth: 'required',
       authz: 'skip',
     });
+    expect(find(routes, 'personalProfile')).toMatchObject({
+      path: '/me/profile',
+      auth: 'required',
+      authz: 'skip',
+    });
     expect(find(routes, 'personalAppearance')).toMatchObject({
       path: '/me/preferences',
       authz: 'skip',
@@ -78,12 +83,12 @@ describe('Personal settings navigation', () => {
     const routes = resolve();
     const menu = buildPersonalSettingsNavigation(routes, new Set());
     expect(outline(menu)).toEqual([
-      ['personalSettings.account', ['/me/preferences']],
+      ['personalSettings.account', ['/me/profile', '/me/preferences']],
     ]);
-    expect(firstNavigationPage(menu)?.path).toBe('/me/preferences');
+    expect(firstNavigationPage(menu)?.path).toBe('/me/profile');
     expect(
       selectedNavigationId(routes, '/me/preferences', new Set(), menu),
-    ).toBe(routeKey(menu[0]!.children[0]!.route));
+    ).toBe(routeKey(menu[0]!.children[1]!.route));
   });
 
   it('adds a plugin page to its category', () => {
@@ -100,10 +105,10 @@ describe('Personal settings navigation', () => {
     );
     const menu = buildPersonalSettingsNavigation(routes, new Set());
     expect(outline(menu)).toEqual([
-      ['personalSettings.account', ['/me/preferences']],
+      ['personalSettings.account', ['/me/profile', '/me/preferences']],
       ['personalSettings.integrations', ['/me/api-keys']],
     ]);
-    expect(firstNavigationPage(menu)?.path).toBe('/me/preferences');
+    expect(firstNavigationPage(menu)?.path).toBe('/me/profile');
   });
 
   it('tells system and personal settings locations apart', () => {

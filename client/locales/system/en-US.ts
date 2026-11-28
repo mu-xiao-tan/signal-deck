@@ -169,11 +169,6 @@ const systemEnUS = {
   'status.deniedDescription': 'You do not have permission to access {{label}}.',
   'status.routeFailedDescription':
     'Route {{label}} from {{packageName}} could not be loaded.',
-  shell: {
-    basedOnTemplate: 'Based on the {{name}} template v{{version}}',
-    brandPartnership: 'AI + <brand>NocoBase</brand>',
-    buildReliableSystems: 'Build reliable business systems',
-  },
   home: {
     platform: 'NocoBase · AI-native application platform',
     title: 'Describe it, and your agent builds it',
