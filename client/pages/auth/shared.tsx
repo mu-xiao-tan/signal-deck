@@ -1,7 +1,7 @@
-import { resolveAssetUrl } from '@nocobase/app-client';
 import { useTranslation } from '@nocobase/i18n/client';
 import type { ReactElement, ReactNode } from 'react';
 
+import { SignalDeckLogo } from '#components/signal-deck-logo';
 import { AuthSplitLayout } from '#extensions/nocobase-auth-split-layout/auth-split-layout';
 
 import './auth-page.css';
@@ -25,10 +25,9 @@ export function AuthPage({
     <AuthSplitLayout
       aside={<BrandPanel />}
       asideLabel={t('auth.about')}
+      brand={<SignalDeckLogo alt={t('app.title')} />}
       className={['auth-page', className].filter(Boolean).join(' ')}
       description={description}
-      logo={<img alt='' src={resolveAssetUrl('/assets/favicon.svg')} />}
-      name={t('app.title')}
       title={title}
     >
       {children}

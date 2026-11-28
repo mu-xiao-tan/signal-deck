@@ -26,7 +26,7 @@ Navigation groups retain their expanded or collapsed state while the navigation 
 
 从底座新建项目时，完成以下品牌替换后再交付：
 
-- **后台左上角**：用项目图形标志和文字标志（字标）替换 NocoBase 标志。侧栏展开时展示项目图形标志和字标，折叠时展示项目图形标志。复用 [AppBrand](../../client/layouts/components/app-brand.tsx) 和 `public/assets/` 的资源机制，同步更新品牌链接的无障碍名称和图片替代文字。
+- **后台左上角**：使用[应用品牌资产](../../docs/ui/design-system.md)。展开时使用图形与字标合一的横版标志，折叠时只显示独立图标。复用 [AppBrand](../../client/layouts/components/app-brand.tsx)，保留品牌链接的本地化无障碍名称。
 - **登录页**：用实际项目名称、用途和功能说明替换 NocoBase 的通用宣传标题、说明及卖点；没有对应内容的宣传区块可省略。按项目支持的语言在应用自己的 locale 文件中覆盖文案，保留原有登录流程。
 - **验收**：在浏览器检查浅色与深色下展开、折叠的侧栏，以及桌面和手机登录页，确认标志清晰、品牌文字与项目一致，且没有残留的模板宣传文案。
 

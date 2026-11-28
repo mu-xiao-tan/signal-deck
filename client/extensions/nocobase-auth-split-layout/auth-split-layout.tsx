@@ -3,10 +3,8 @@ import type { ReactElement, ReactNode } from 'react';
 import { cn } from 'cn';
 
 export interface AuthSplitLayoutProps {
-  /** The application's mark, shown in a small tile. Pass an icon or an image sized to fill it. */
-  readonly logo?: ReactNode;
-  /** The application's name, beside the mark. */
-  readonly name?: ReactNode;
+  /** 应用自带的完整标志。布局只负责定位，不给标志加底框或拆分字标。 */
+  readonly brand?: ReactNode;
   /** The page's heading, rendered as its `h1`. */
   readonly title: ReactNode;
   readonly description?: ReactNode;
@@ -25,12 +23,11 @@ export interface AuthSplitLayoutProps {
 export function AuthSplitLayout({
   aside,
   asideLabel,
+  brand,
   children,
   className,
   description,
   footer,
-  logo,
-  name,
   title,
 }: AuthSplitLayoutProps): ReactElement {
   return (
@@ -42,11 +39,9 @@ export function AuthSplitLayout({
       )}
     >
       <div className='flex flex-col gap-6 p-6 md:p-10'>
-        <AuthBrand
-          className='justify-center md:justify-start'
-          logo={logo}
-          name={name}
-        />
+        {brand ? (
+          <div className='flex justify-center md:justify-start'>{brand}</div>
+        ) : null}
         <main className='flex flex-1 items-center justify-center'>
           <div className='w-full max-w-sm'>
             <header className='mb-8 grid gap-1.5'>
@@ -76,34 +71,6 @@ export function AuthSplitLayout({
           <DotPattern className='-z-10 [mask-image:linear-gradient(to_bottom,black,transparent)]' />
           {aside}
         </aside>
-      ) : null}
-    </div>
-  );
-}
-
-interface AuthBrandProps {
-  readonly logo?: ReactNode;
-  readonly name?: ReactNode;
-  readonly className?: string;
-}
-
-function AuthBrand({
-  className,
-  logo,
-  name,
-}: AuthBrandProps): ReactElement | null {
-  if (!logo && !name) return null;
-  return (
-    <div className={cn('flex items-center gap-2.5', className)}>
-      {logo ? (
-        <span className='flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-background p-1.5 shadow-xs [&_img]:size-full [&_img]:object-contain [&_svg]:size-5'>
-          {logo}
-        </span>
-      ) : null}
-      {name ? (
-        <span className='font-heading text-base font-semibold tracking-tight'>
-          {name}
-        </span>
       ) : null}
     </div>
   );

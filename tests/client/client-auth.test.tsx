@@ -99,6 +99,10 @@ describe('application authentication pages', () => {
 
   it('puts the brand panel beside the form on wide screens', () => {
     renderAt('/', <LoginPage />);
+    expect(screen.getByRole('img', { name: 'Signal Deck' })).toHaveAttribute(
+      'src',
+      '/main/assets/signal-deck-lockup.svg',
+    );
     const panel = screen.getByRole('complementary', {
       name: 'About this application',
     });

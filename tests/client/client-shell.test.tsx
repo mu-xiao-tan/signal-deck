@@ -182,6 +182,11 @@ describe('application shell', () => {
     const sidebar = await screen.findByRole('complementary', {
       name: 'Application navigation',
     });
+    const brandImage = 'a[href="/"] > img';
+    expect(sidebar.querySelector(brandImage)).toHaveAttribute(
+      'src',
+      '/main/assets/signal-deck-lockup.svg',
+    );
 
     // The toggle writes the shared sidebar preference, an external store the shell only re-renders from once its
     // subscription effect has run; after a lazily loaded mount that effect can still be pending when the click lands,
@@ -201,6 +206,10 @@ describe('application shell', () => {
     expect(
       within(sidebar).queryByRole('img', { name: /AI \+ NocoBase/ }),
     ).not.toBeInTheDocument();
+    expect(sidebar.querySelector(brandImage)).toHaveAttribute(
+      'src',
+      '/main/assets/favicon.svg',
+    );
 
     // The edge rail switches the mode back.
     fireEvent.click(
@@ -211,6 +220,10 @@ describe('application shell', () => {
         'data-state',
         'expanded',
       ),
+    );
+    expect(sidebar.querySelector(brandImage)).toHaveAttribute(
+      'src',
+      '/main/assets/signal-deck-lockup.svg',
     );
   });
 
