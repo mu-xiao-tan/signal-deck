@@ -1,7 +1,10 @@
 import type { ComponentPropsWithoutRef, ReactElement } from 'react';
 import { cn } from 'cn';
 
-import { BRAND_MARK_PATH } from './brand-mark-geometry.js';
+import {
+  BRAND_MARK_INDICATOR_PATH,
+  BRAND_MARK_PATH,
+} from './brand-mark-geometry.js';
 
 /** 标志保持静止，仅旋转外环表示加载。 */
 export function BrandLoadingMark({
@@ -33,11 +36,16 @@ export function BrandLoadingMark({
           strokeLinecap='round'
         />
       </g>
-      <path
-        d={BRAND_MARK_PATH}
-        transform='translate(14 14) scale(1.125)'
-        fill='currentColor'
-      />
+      <g transform='translate(14 14) scale(1.125)'>
+        <path
+          d={BRAND_MARK_PATH}
+          stroke='currentColor'
+          strokeWidth='3'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+        />
+        <path d={BRAND_MARK_INDICATOR_PATH} fill='currentColor' />
+      </g>
     </svg>
   );
 }

@@ -2,7 +2,7 @@
 
 信号台是一个轻量状态展示与个人提醒平台。本仓库已接入账号与设置底座，尚未实现信号采集、自定义面板或预警业务。
 
-产品范围、数据接入、面板、预警及分阶段验收见[需求分析与实施规划](docs/requirements.md)。
+产品范围、数据接入、面板、预警及分阶段验收见[需求分析与实施规划](docs/requirements.md)；品牌标志和使用约定见[品牌与界面设计](docs/ui/design-system.md)。
 
 应用底座取自 [nocobase-app-starter 主线 `f7c6e58`](https://github.com/mu-xiao-tan/nocobase-app-starter/commit/f7c6e58c054ebbbfe0f1310200e0ee01908b2950)，官方 NocoBase Default 基线仍为 `2.0.0-beta.6`。底座提供登录、邀请、用户管理、角色权限、个人资料、头像裁剪、账号安全和语言外观偏好。默认关闭公开注册；未配置邮件时，管理员可以私下分享邀请链接。
 

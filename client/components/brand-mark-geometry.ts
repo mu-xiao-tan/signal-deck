@@ -1,4 +1,4 @@
-/** 「信号条」标志的单色轮廓，供水印和加载状态复用。 */
+/** D「汇流」的单色标志，轮廓与 favicon.svg 及启动页一致。 */
 export const BRAND_MARK_VIEW_BOX: string = '0 0 32 32';
-export const BRAND_MARK_PATH: string =
-  'M4 6h15v5H4zm19 0h5v5h-5zM4 13.5h24v5H4zM4 21h19v5H4z';
+export const BRAND_MARK_PATH: string = 'M7 8h4l5 8h3m-12 0h6m-6 8h4l5-8';
+export const BRAND_MARK_INDICATOR_PATH: string = 'M22 13h6v6h-6z';
