@@ -2,11 +2,11 @@ import type { ComponentPropsWithoutRef, ReactElement } from 'react';
 import { cn } from 'cn';
 
 import {
+  BRAND_MARK_INDICATOR_PATH,
   BRAND_MARK_PATH,
-  BRAND_MARK_TRANSLATE,
 } from './brand-mark-geometry.js';
 
-/** Keep the brand recognizable; the orbit, rather than the bricks, conveys progress. */
+/** 标志保持静止，仅旋转外环表示加载。 */
 export function BrandLoadingMark({
   className,
   ...props
@@ -36,13 +36,15 @@ export function BrandLoadingMark({
           strokeLinecap='round'
         />
       </g>
-      <g
-        transform='translate(15 17.176475219726562) scale(.34)'
-        fill='currentColor'
-      >
-        <g transform={BRAND_MARK_TRANSLATE}>
-          <path d={BRAND_MARK_PATH} />
-        </g>
+      <g transform='translate(14 14) scale(1.125)'>
+        <path
+          d={BRAND_MARK_PATH}
+          stroke='currentColor'
+          strokeWidth='3'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+        />
+        <path d={BRAND_MARK_INDICATOR_PATH} fill='currentColor' />
       </g>
     </svg>
   );

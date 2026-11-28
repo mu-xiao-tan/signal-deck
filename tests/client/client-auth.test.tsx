@@ -99,17 +99,20 @@ describe('application authentication pages', () => {
 
   it('puts the brand panel beside the form on wide screens', () => {
     renderAt('/', <LoginPage />);
+    expect(screen.getByRole('img', { name: 'Signal Deck' })).toHaveAttribute(
+      'src',
+      '/main/assets/signal-deck-lockup.svg',
+    );
     const panel = screen.getByRole('complementary', {
       name: 'About this application',
     });
     expect(panel).toHaveClass('hidden', 'xl:block');
-    expect(panel).toHaveTextContent('AI-native application platform');
     expect(within(panel).getByRole('heading', { level: 2 })).toHaveTextContent(
-      /^AI \+ NocoBase\s*Build reliable business systems$/,
+      'See what needs your attention',
     );
-    expect(panel).toHaveTextContent('AI-native frontend');
-    expect(panel).toHaveTextContent('NocoBase foundation');
-    expect(panel).toHaveTextContent('Freedom above. Confidence below.');
+    expect(panel).toHaveTextContent(
+      'websites, applications, servers, and scheduled jobs',
+    );
   });
 
   it('shows the action error', () => {

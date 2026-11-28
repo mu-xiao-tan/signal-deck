@@ -3,6 +3,8 @@ import { resolveAssetUrl } from '@nocobase/app-client';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router';
 
+import { SignalDeckLogo } from '#components/signal-deck-logo';
+
 export interface AppBrandProps {
   readonly compact?: boolean;
 }
@@ -13,36 +15,18 @@ export function AppBrand(inputProps: AppBrandProps): ReactElement {
 
   return (
     <Link
-      aria-label={t('navigation.brandHome', { defaultValue: 'NocoBase home' })}
+      aria-label={t('navigation.brandHome')}
       className='flex min-w-0 items-center text-foreground'
       to='/'
     >
       {compact ? (
-        <span className='size-9 shrink-0 overflow-hidden'>
-          <img
-            src={resolveAssetUrl('/assets/logo-mark.png')}
-            alt=''
-            className='size-full object-contain dark:hidden'
-          />
-          <img
-            src={resolveAssetUrl('/assets/logo-mark-dark.png')}
-            alt=''
-            className='hidden size-full object-contain dark:block'
-          />
-        </span>
+        <img
+          src={resolveAssetUrl('/assets/favicon.svg')}
+          alt=''
+          className='size-8 shrink-0'
+        />
       ) : (
-        <span className='h-8 min-w-0 overflow-hidden'>
-          <img
-            src={resolveAssetUrl('/assets/logo.png')}
-            alt='NocoBase'
-            className='h-full w-auto object-contain dark:hidden'
-          />
-          <img
-            src={resolveAssetUrl('/assets/logo-dark.png')}
-            alt='NocoBase'
-            className='hidden h-full w-auto object-contain dark:block'
-          />
-        </span>
+        <SignalDeckLogo alt='' />
       )}
     </Link>
   );

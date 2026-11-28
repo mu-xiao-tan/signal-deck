@@ -158,11 +158,6 @@ const systemZhCN: SystemResource = {
   'status.deniedDescription': '你没有访问 {{label}} 的权限。',
   'status.routeFailedDescription':
     '无法加载 {{packageName}} 的路由 {{label}}。',
-  shell: {
-    basedOnTemplate: '基于 {{name}} 模板 v{{version}}',
-    brandPartnership: 'AI + <brand>NocoBase</brand>',
-    buildReliableSystems: 'Build reliable business systems',
-  },
   home: {
     platform: 'NocoBase · AI 原生应用平台',
     title: '说出需求，由 Agent 来构建',

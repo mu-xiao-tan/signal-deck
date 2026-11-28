@@ -122,28 +122,17 @@ async function setup(children: ReactNode, initialEntry = '/') {
 }
 
 describe('shell translations', () => {
-  it('updates header, footer and accessible labels without remounting', async () => {
+  it('updates the breadcrumb and accessible labels without remounting', async () => {
     const runtime = await setup(<AppLayout routes={[overview]} />);
     // The header's trail, where a tagline used to be.
     expect(
       screen.getByRole('navigation', { name: 'Breadcrumb' }),
     ).toHaveTextContent('Overview');
-    expect(screen.getByText('Build reliable business systems')).toBeVisible();
-    expect(screen.getByText(/^Based on the .+ template v/)).toBeVisible();
     await act(() => runtime.changeLanguage('zh-CN'));
     expect(screen.getByRole('navigation', { name: '面包屑' })).toBeVisible();
-    expect(screen.getByText('Build reliable business systems')).toBeVisible();
-    expect(screen.getByText(/^基于 .+ 模板 v/)).toBeVisible();
-    expect(
-      screen.getByRole('link', { name: 'NocoBase' }).parentElement,
-    ).toHaveTextContent('AI + NocoBase');
     expect(
       screen.getByRole('button', { name: '展开或收起导航' }),
     ).toHaveAttribute('title', '展开或收起导航');
-    expect(screen.getByRole('link', { name: 'NocoBase' })).toHaveAttribute(
-      'href',
-      'https://www.nocobase.com',
-    );
     await act(() => runtime.changeLanguage('en-US'));
     expect(
       screen.getByRole('navigation', { name: 'Breadcrumb' }),

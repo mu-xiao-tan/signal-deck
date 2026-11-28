@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 const createOperationKey = () => `${Date.now()}.${randomUUID()}`;
 // @vitest-environment node
-import { expect } from 'vitest';
+import { describe, expect } from 'vitest';
 import { createAppTest } from '@nocobase/app-testing/server';
 import {
   signIn,
@@ -162,65 +162,79 @@ test('saved roles control direct API access while account basics remain usable',
   ).rejects.toThrow();
 });
 
-test('registration and trusted external identity creation receive defaults atomically', async ({
-  testApp,
-  app,
-  connection,
-}) => {
-  const response = await testApp.request(
-    '/auth/sign-up/email',
-    json({
-      name: 'Signup',
-      email: 'signup@example.test',
-      password: 'Signup-test-123!',
-      roleScopes: { app: ['root'] },
-    }),
-  );
-  expect(response.status).toBe(200);
-  const registered = (await response.json()).user;
-  const roles = async (id: string) =>
-    (
-      await connection.query
-        .selectFrom('authorizationPermissionSetAssignments')
-        .select('permissionSetKey')
-        .where('subjectType', '=', 'user')
-        .where('subjectId', '=', id)
-        .execute()
-    ).map((r) => r.permissionSetKey);
-  expect(await roles(registered.id)).toEqual(['member']);
-  const auth = app.container.resolve(authenticationToken);
-  const context = await auth.administrationContext();
-  const external = await context.internalAdapter.createUser({
-    name: 'External',
-    email: 'external@example.test',
-    emailVerified: true,
+describe('Opt-in self-registration', () => {
+  const test = createAppTest({
+    createServer: createStandaloneServer,
+    scope: 'test',
+    config: {
+      app: { publicOrigin: 'http://localhost' },
+      auth: {
+        secret: 'test-auth-secret-at-least-32-characters',
+        emailAndPassword: { disableSignUp: false },
+      },
+    },
   });
-  expect(await roles(external.id)).toEqual(['member']);
-  const service = await app.container
-    .resolve(userAdministrationServiceToken)
-    .createServiceAccount({ name: 'Service verification' });
-  expect(await roles(service.id)).toEqual([]);
-  const remove = auth.addUserInitializer(async () => {
-    throw new Error('Synthetic initialization failure');
-  });
-  try {
-    await expect(
-      context.internalAdapter.createUser({
-        name: 'Failed',
-        email: 'failed@example.test',
-        emailVerified: true,
+
+  test('opt-in registration and trusted external identity creation receive defaults atomically', async ({
+    testApp,
+    app,
+    connection,
+  }) => {
+    const response = await testApp.request(
+      '/auth/sign-up/email',
+      json({
+        name: 'Signup',
+        email: 'signup@example.test',
+        password: 'Signup-test-123!',
+        roleScopes: { app: ['root'] },
       }),
-    ).rejects.toThrow('Synthetic initialization failure');
-    expect(
-      await connection.query
-        .selectFrom('user')
-        .select('id')
-        .where('email', '=', 'failed@example.test')
-        .execute(),
-    ).toEqual([]);
-  } finally {
-    remove();
-  }
+    );
+    expect(response.status).toBe(200);
+    const registered = (await response.json()).user;
+    const roles = async (id: string) =>
+      (
+        await connection.query
+          .selectFrom('authorizationPermissionSetAssignments')
+          .select('permissionSetKey')
+          .where('subjectType', '=', 'user')
+          .where('subjectId', '=', id)
+          .execute()
+      ).map((r) => r.permissionSetKey);
+    expect(await roles(registered.id)).toEqual(['member']);
+    const auth = app.container.resolve(authenticationToken);
+    const context = await auth.administrationContext();
+    const external = await context.internalAdapter.createUser({
+      name: 'External',
+      email: 'external@example.test',
+      emailVerified: true,
+    });
+    expect(await roles(external.id)).toEqual(['member']);
+    const service = await app.container
+      .resolve(userAdministrationServiceToken)
+      .createServiceAccount({ name: 'Service verification' });
+    expect(await roles(service.id)).toEqual([]);
+    const remove = auth.addUserInitializer(async () => {
+      throw new Error('Synthetic initialization failure');
+    });
+    try {
+      await expect(
+        context.internalAdapter.createUser({
+          name: 'Failed',
+          email: 'failed@example.test',
+          emailVerified: true,
+        }),
+      ).rejects.toThrow('Synthetic initialization failure');
+      expect(
+        await connection.query
+          .selectFrom('user')
+          .select('id')
+          .where('email', '=', 'failed@example.test')
+          .execute(),
+      ).toEqual([]);
+    } finally {
+      remove();
+    }
+  });
 });
 
 test('invitations preserve explicit empty roles and existing account decisions', async ({

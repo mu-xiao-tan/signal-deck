@@ -1,8 +1,7 @@
-import { resolveAssetUrl } from '@nocobase/app-client';
 import { useTranslation } from '@nocobase/i18n/client';
-import { Blocks, ShieldCheck, Sparkles } from 'lucide-react';
 import type { ReactElement, ReactNode } from 'react';
 
+import { SignalDeckLogo } from '#components/signal-deck-logo';
 import { AuthSplitLayout } from '#extensions/nocobase-auth-split-layout/auth-split-layout';
 
 import './auth-page.css';
@@ -14,11 +13,7 @@ export interface AuthPageProps {
   readonly children: ReactNode;
 }
 
-/**
- * The frame every sign-in, sign-up and password page shares: the form on the left, and on wide screens the NocoBase
- * brand panel on the right. Replace `BrandPanel` with the application's own content, or install
- * `auth-centered-layout` from the UI Library to drop the panel.
- */
+/** 登录和账户恢复共用表单外壳；宽屏右侧介绍信号台。 */
 export function AuthPage({
   children,
   className,
@@ -30,23 +25,9 @@ export function AuthPage({
     <AuthSplitLayout
       aside={<BrandPanel />}
       asideLabel={t('auth.about')}
+      brand={<SignalDeckLogo alt={t('app.title')} />}
       className={['auth-page', className].filter(Boolean).join(' ')}
       description={description}
-      logo={
-        <>
-          <img
-            alt=''
-            className='dark:hidden'
-            src={resolveAssetUrl('/assets/logo-mark.png')}
-          />
-          <img
-            alt=''
-            className='hidden dark:block'
-            src={resolveAssetUrl('/assets/logo-mark-dark.png')}
-          />
-        </>
-      }
-      name={t('app.title')}
       title={title}
     >
       {children}
@@ -57,54 +38,18 @@ export function AuthPage({
 // The brand panel stays dark in both color modes; its dedicated palette belongs to the theme presets.
 function BrandPanel(): ReactElement {
   const { t } = useTranslation();
-  const features = [
-    {
-      description: t('auth.frontendDescription'),
-      icon: Sparkles,
-      id: 'frontend',
-      title: t('auth.frontend'),
-    },
-    {
-      description: t('auth.foundationDescription'),
-      icon: ShieldCheck,
-      id: 'foundation',
-      title: t('auth.foundation'),
-    },
-  ];
-
   return (
     <div className='auth-brand-panel relative grid h-full place-items-center overflow-hidden p-12 text-white'>
       <div className='relative w-full max-w-md'>
         <p className='text-xs font-semibold tracking-[0.16em] text-(--auth-brand-highlight) uppercase'>
-          {t('auth.platform')}
+          {t('app.title')}
         </p>
         <h2 className='mt-6 text-3xl leading-tight font-semibold tracking-tight'>
-          {t('auth.marketingTitleFirst')}
-          <br />
-          {t('auth.marketingTitleSecond')}
+          {t('auth.brandTitle')}
         </h2>
         <p className='mt-6 text-sm leading-7 text-(--auth-brand-muted)'>
-          {t('auth.marketingDescription')}
+          {t('auth.brandDescription')}
         </p>
-        <div className='mt-12 space-y-8'>
-          {features.map(({ description, icon: Icon, id, title }) => (
-            <div className='flex gap-4' key={id}>
-              <span className='grid size-10 shrink-0 place-items-center rounded-xl bg-(--auth-brand-highlight)/8 text-(--auth-brand-highlight)'>
-                <Icon aria-hidden='true' className='size-5' />
-              </span>
-              <div>
-                <p className='text-sm font-medium'>{title}</p>
-                <p className='mt-1.5 text-sm leading-6 text-(--auth-brand-muted)'>
-                  {description}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className='mt-12 flex items-center gap-2.5 border-t border-white/8 pt-6 text-xs text-(--auth-brand-muted)'>
-          <Blocks aria-hidden='true' className='size-4' />
-          <span>{t('auth.marketingFooter')}</span>
-        </div>
       </div>
     </div>
   );

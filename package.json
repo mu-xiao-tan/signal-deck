@@ -1,6 +1,6 @@
 {
   "name": "signal-deck",
-  "displayName": "signal-deck",
+  "displayName": "Signal Deck",
   "version": "2.0.0-beta.6",
   "type": "module",
   "prettier": "@nocobase/dev-config/prettier",
@@ -63,6 +63,7 @@
     "prettier": "^3.9.6",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "react-easy-crop": "5.5.7",
     "react-error-boundary": "^6.0.0",
     "react-hook-form": "^7.57.0",
     "react-i18next": "^17.0.12",
@@ -105,8 +106,6 @@
   "files": [
     ".prettierignore",
     ".mcp.json",
-    ".cursor/mcp.json",
-    ".vscode/mcp.json",
     "cli",
     "client",
     "server",
@@ -153,6 +152,7 @@
     "@oclif/core": "^4.14.0",
     "better-auth": "1.7.21",
     "hono": "^4.13.2",
+    "image-size": "2.0.2",
     "@nocobase/concurrency": "0.1.0-beta.1",
     "@nocobase/app-plugin-concurrency": "0.1.0-beta.5",
     "@nocobase/app-plugin-message-broker": "0.1.0-beta.1",

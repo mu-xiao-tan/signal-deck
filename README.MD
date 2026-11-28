@@ -1,12 +1,10 @@
 # 信号台 · Signal Deck
 
-信号台是一个状态显示面板项目。当前仓库基于 NocoBase 3 Default 模板初始化，复用其数据库、认证和权限等基础服务，尚未包含状态面板业务功能。
+信号台是一个轻量状态展示与个人提醒平台。本仓库已接入账号与设置底座，尚未实现信号采集、自定义面板或预警业务。
 
-产品范围、数据接入、面板、预警及分阶段验收见[需求分析与实施规划](docs/requirements.md)。
+产品范围、数据接入、面板、预警及分阶段验收见[需求分析与实施规划](docs/requirements.md)；品牌标志和使用约定见[品牌与界面设计](docs/ui/design-system.md)。
 
-A full-stack NocoBase 3 application. The server runs on `@nocobase/app-server` and the browser client is React with shadcn/ui and Tailwind CSS.
-
-You own everything in this directory. Add pages, API routes, database tables, and business logic directly here — this is your application's source code, not a framework you extend from the outside.
+应用底座取自 [nocobase-app-starter 主线 `f7c6e58`](https://github.com/mu-xiao-tan/nocobase-app-starter/commit/f7c6e58c054ebbbfe0f1310200e0ee01908b2950)，官方 NocoBase Default 基线仍为 `2.0.0-beta.6`。底座提供登录、邀请、用户管理、角色权限、个人资料、头像裁剪、账号安全和语言外观偏好。默认关闭公开注册；未配置邮件时，管理员可以私下分享邀请链接。
 
 ## Upgrade this application
 
@@ -27,8 +25,13 @@ Business lists reuse the template's standard `DataTable` and companions from `#c
 本地开发使用 Node.js 24 及以上、项目固定的 pnpm 版本，以及无需单独服务的 SQLite。安装依赖、初始化配置后启动：
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm nocobase config init --dialect sqlite
+```
+
+首次启动前设置独有的 `users.initialAdmin.password`，或通过 `INITIAL_ADMIN_PASSWORD` 注入。已有数据库不会因此重置管理员账号。旧配置如显式保留 `client.app.title: NocoBase`，可在本地改为 `Signal Deck`；不需要覆盖整个 `config.yml`。不要提交配置、密钥、数据库或存储目录。
+
+```bash
 pnpm nocobase config check
 pnpm dev
 ```
@@ -36,6 +39,17 @@ pnpm dev
 `pnpm nocobase config init` writes `config.yml` from `config.example.yml`, keeping its comments and generating the first key of `secrets.keys`, which encrypts what the application stores as a secret and from which the sign-in and session keys are derived. It is only needed once; `pnpm dev` and `pnpm start` refuse to run until it has been. `pnpm nocobase config check` loads the configuration the way a start would, connects to any database other than SQLite, and reports what would stop the application from starting or quietly misbehave.
 
 `pnpm dev` starts the API server and the Vite client together, picks free ports if the defaults are taken, and prints the URL to open. Use the printed URL rather than assuming a port.
+
+### 账号与设置验收
+
+仅在一次性本地实例运行。将 `APP_URL` 设为 `Local:` 打印的地址，并通过 `STARTER_TEST_ADMIN_USERNAME` 与 `STARTER_TEST_ADMIN_PASSWORD` 提供该实例的管理员凭据。
+
+```bash
+pnpm exec playwright install chromium
+pnpm exec playwright test tests/playwright/starter-accounts.test.ts
+```
+
+测试会创建用户和角色，验证关闭公开注册、邀请入驻、显式授权与撤销、资料和头像保存、改密、停用与恢复。不要对正式数据运行。
 
 ### Develop against another backend
 
@@ -180,6 +194,8 @@ Database tasks support `--connection <name>` and `--all`; no argument targets `d
 
 ### Plugins
 
+保留账号与权限、认证、插件清单、工作流管理及数据库浏览等基础入口。AI、邮箱、业务通知、文件存储、API 密钥和调度页面暂不开放；底层插件注册保留，避免影响依赖与现有配置。后续按[能力开关规则](.agents/rules/capabilities.md)启用业务所需入口。
+
 Mail (`@nocobase/app-plugin-mail`) is included and registered on the client and server. Configure mailbox providers under `mail.providers` in `config.yml` before connecting accounts; no provider credentials or demo mailboxes are included. See the [Mail configuration guide](.agents/skills/nocobase-app-plugin-mail/references/configuration-and-accounts.md). The plugin provides services and UI components; applications compose their own mailbox pages.
 
 Plugins add features to your application. Let these commands edit `package.json`, `client/plugins.ts`, and `server/plugins.ts` for you rather than editing those files by hand.
@@ -286,12 +302,12 @@ Use a full HTTPS URL ending in `/`. The build reads the process environment firs
 
 Upload the static files in `dist/client/` to the configured CDN prefix, preserving their paths. For example, `dist/client/assets/index-abc.js` must be available at `https://cdn.example.com/my-app/v1/assets/index-abc.js`. Configure the CDN to allow cross-origin module and font requests from the application origin. A release-specific prefix keeps different builds separate; retain assets needed by clients still running an older release.
 
-Keep the complete `dist/client/` tree on the application server, and serve the application's HTML through it so runtime configuration is injected. The CDN setting changes Vite-processed HTML, JavaScript and CSS resource URLs, and static files addressed with `resolveAssetUrl`, including this template's logos:
+Keep the complete `dist/client/` tree on the application server, and serve the application's HTML through it so runtime configuration is injected. The CDN setting changes Vite-processed HTML, JavaScript and CSS resource URLs, and static files addressed with `resolveAssetUrl`, including the Signal Deck icon:
 
 ```tsx
 import { resolveAssetUrl } from '@nocobase/app-client';
 
-<img src={resolveAssetUrl('/assets/logo-mark.png')} alt='Logo' />;
+<img src={resolveAssetUrl('/assets/favicon.svg')} alt='Signal Deck' />;
 ```
 
 Pass the file's path relative to `dist/client/`, with or without a leading slash. `resolveAssetUrl` reads `import.meta.env.BASE_URL`, which Vite replaces with the configured `base` during the application build; the browser does not read `CDN_BASE_URL` from the server environment. With an absolute HTTP(S) CDN base it returns the CDN URL, otherwise it falls back to `resolveAppUrl` and the runtime `APP_BASE_PATH`. Already resolved URLs are preserved. Use `resolveAppUrl` for API URLs, page links and runtime-generated resources; the CDN must actually contain a file before it can be served there.

@@ -3,7 +3,7 @@ import {
   PERSONAL_SETTINGS_CATEGORIES,
   type AppClientRouteContribution,
 } from '@nocobase/app-client/plugins';
-import { Palette } from 'lucide-react';
+import { Palette, UserRound } from 'lucide-react';
 
 /**
  * The personal settings home and built-in pages. Every page declared with `definePersonalSettingsRoutes()`, by the
@@ -19,6 +19,14 @@ const personalSettingsRoutes: AppClientRouteContribution =
       name: 'personalSettingsHome',
       path: '/',
       componentLoader: () => import('./personal-settings-home.js'),
+    },
+    {
+      parent: PERSONAL_SETTINGS_CATEGORIES.account,
+      name: 'personalProfile',
+      path: '/profile',
+      navigation: { title: 'profile.title', icon: UserRound, order: 50 },
+      breadcrumb: { title: 'profile.title' },
+      componentLoader: () => import('./profile.js'),
     },
     {
       parent: PERSONAL_SETTINGS_CATEGORIES.account,

@@ -18,6 +18,19 @@ const appRuntime = defineAppRuntime({
   reactProviders,
   routes: () => createApplicationRoutes(),
   plugins,
+  // 保留框架运行依赖；业务开始使用相应能力时再开放这些页面。
+  excludedRouteIds: [
+    '@nocobase/app-plugin-agents:agents',
+    '@nocobase/app-plugin-agents:models',
+    '@nocobase/app-plugin-agents:runtimes',
+    '@nocobase/app-plugin-agents:skills',
+    '@nocobase/app-plugin-agents:usage',
+    '@nocobase/app-plugin-agents:agentPreferences',
+    '@nocobase/app-plugin-file:fileStorage',
+    '@nocobase/app-plugin-mail:mailAccounts',
+    '@nocobase/app-plugin-mail:mailSettings',
+    '@nocobase/app-plugin-scheduler:schedules',
+  ],
   headerActions,
   headerActionOverrides,
 });

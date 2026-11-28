@@ -103,9 +103,13 @@ A preinstalled plugin provides Skills before it is registered. Check its Client,
 
 **Read a plugin's Skill before building what it already does.** Building a permission system, a notification sender, or a job scheduler by hand when a registered plugin already provides one is the most expensive mistake available here. Register and update plugins with `pnpm nocobase plugin register` and `pnpm nocobase plugin update`; customize a plugin's page through its options or an explicitly registered route component override, never by redeclaring its route. `.agents/skills/` is generated output; never edit a file there. See [plugins](.agents/skills/nocobase-app-development/references/plugins.md).
 
+初始化新项目时，后台设置只开放基础管理和项目当前需要的模块；启停能力或调整入口时，遵循[能力开关规则](.agents/rules/capabilities.md)。
+
 ### Running the application
 
 When reporting or opening this application's address, use the `Local:` URL printed by `pnpm dev`, including the application base path, and never infer it from defaults or Vite's port. See [the development server](.agents/skills/nocobase-app-development/references/dev-server.md) for restarts, file watching and developing against another backend.
+
+每次完成项目调整，交付前按[远程调试规则](.agents/rules/remote-debug.md)启动或复用开发实例，并验证导航分配的访问地址。
 
 ### Before you finish
 
@@ -136,8 +140,10 @@ Standard Repository writes require an operation key through the registered submi
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | [.agents/rules/workspace.md](.agents/rules/workspace.md)               | Adding internal packages or changing workspace development and validation                                    |
 | [.agents/rules/components.md](.agents/rules/components.md)             | Adding or changing a component, a shadcn primitive, a UI Library item, or the visual design                  |
-| [.agents/rules/shell.md](.agents/rules/shell.md)                       | Changing layouts, the header, sidebar, breadcrumbs, the account menu or loading indicators                   |
+| [.agents/rules/shell.md](.agents/rules/shell.md)                       | 新建项目时替换后台品牌和登录页文案，或调整布局、侧栏、面包屑、账号菜单及加载反馈                             |
+| [.agents/rules/capabilities.md](.agents/rules/capabilities.md)         | 决定默认能力、启停插件或整理功能入口                                                                         |
 | [.agents/rules/build-and-deploy.md](.agents/rules/build-and-deploy.md) | Changing the build, packing a deployment, the Docker image, `CDN_BASE_URL`, or building for another platform |
+| [.agents/rules/remote-debug.md](.agents/rules/remote-debug.md)         | 完成项目调整后启动、首次登记或验证远程调试实例                                                               |
 
 ## Visible and manageable role assignments
 

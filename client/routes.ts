@@ -3,6 +3,7 @@ import { Home } from 'lucide-react';
 import personalSettingsRoutes from './pages/me/routes.js';
 import workflowSettingsRoutes from './pages/settings/workflows/routes.js';
 import settingsShellRoutes from './pages/settings/shell-routes.js';
+import invitationSettingsRoutes from './pages/settings/user-invitations/routes.js';
 import {
   defineAppRoutes,
   type AppClientRouteContribution,
@@ -65,6 +66,7 @@ export function createApplicationRoutes(): readonly AppClientRouteContribution[]
   return [
     appRoutes,
     settingsShellRoutes,
+    invitationSettingsRoutes,
     personalSettingsRoutes,
     workflowSettingsRoutes,
     databaseExplorerRoutes,

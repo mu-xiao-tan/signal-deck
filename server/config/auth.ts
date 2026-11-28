@@ -5,6 +5,7 @@ import {
   type AuthConfig,
 } from '@nocobase/app-plugin-authentication/server';
 import { bearer, deviceAuthorization, username } from 'better-auth/plugins';
+import { validateAvatarUpdate } from './avatar-image.js';
 
 /**
  * The command-line clients that may sign in through the browser (`deviceAuthorization()`): `nocobase-cli`, the id
@@ -29,7 +30,8 @@ const auth: AppConfigFactory<AuthConfig> = defineAuthConfig({
       }),
       bearer(),
     ],
-    emailAndPassword: { enabled: true, autoSignIn: true },
+    hooks: { before: validateAvatarUpdate },
+    emailAndPassword: { enabled: true, disableSignUp: true, autoSignIn: true },
     session: { storeSessionInDatabase: true },
     account: { encryptOAuthTokens: true },
   },
