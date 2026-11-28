@@ -109,6 +109,8 @@ A preinstalled plugin provides Skills before it is registered. Check its Client,
 
 When reporting or opening this application's address, use the `Local:` URL printed by `pnpm dev`, including the application base path, and never infer it from defaults or Vite's port. See [the development server](.agents/skills/nocobase-app-development/references/dev-server.md) for restarts, file watching and developing against another backend.
 
+每次完成项目调整，交付前按[远程调试规则](.agents/rules/remote-debug.md)启动或复用开发实例，并验证导航分配的访问地址。
+
 ### Before you finish
 
 Scope all verification — formatting, lint, type checking, tests, builds and runtime checks — to the affected files, projects, or packages and their affected consumers. Do not run full-application or workspace-wide checks, or an aggregate `pnpm check`, as a routine step after each edit. Documentation-only changes need formatting and link checks for the changed documents, not type checking, runtime tests, or builds. Report which checks ran, their scope, and any unverified behavior.
@@ -141,6 +143,7 @@ Standard Repository writes require an operation key through the registered submi
 | [.agents/rules/shell.md](.agents/rules/shell.md)                       | 新建项目时替换后台品牌和登录页文案，或调整布局、侧栏、面包屑、账号菜单及加载反馈                             |
 | [.agents/rules/capabilities.md](.agents/rules/capabilities.md)         | 决定默认能力、启停插件或整理功能入口                                                                         |
 | [.agents/rules/build-and-deploy.md](.agents/rules/build-and-deploy.md) | Changing the build, packing a deployment, the Docker image, `CDN_BASE_URL`, or building for another platform |
+| [.agents/rules/remote-debug.md](.agents/rules/remote-debug.md)         | 完成项目调整后启动、首次登记或验证远程调试实例                                                               |
 
 ## Visible and manageable role assignments
 
