@@ -1,6 +1,6 @@
 # Notifications
 
-The notification plugins own every notification page; the application only registers them. `@nocobase/app-plugin-notification/client` adds System settings › Messages › Notifications (channels, notification kinds and delivery records, for the `notification` settings item's `read`; testing a channel and retrying a delivery need `manage`) and Personal settings › Messages › Notifications (each person's channel choices per kind). `@nocobase/app-plugin-notification-in-app/client` adds the `/inbox` page and the header's inbox button. `@nocobase/app-plugin-notification-web-push/client`, when registered, adds the browser push devices section and column to the personal page. Do not copy these pages into `client/pages/` or `client/extensions/`.
+通知插件拥有原生通知中心、个人通知偏好和站内信页面。原生通知中心同时管理通道、通知种类和投递日志，按[设置分层](settings.md)放在 ROOT 的平台设置。个人通知偏好从头像打开，只允许配置本人；`@nocobase/app-plugin-notification-in-app/client` 提供 `/inbox` 和顶栏入口。注册 Web Push 插件时，由它扩展个人通知页。复用插件页面，不复制到应用源码。
 
 Send to people with `notify(kind, { to: userIds, data, target, idempotencyKey })` from the notification service after registering the kind with its channel policies; read the installed Notification Skill's `references/template-directory.md` for kind registration, previews and coverage. Keep `send()` for addresses that are not users, such as an operations group or an external mailbox.
 

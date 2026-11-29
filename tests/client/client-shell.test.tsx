@@ -29,6 +29,7 @@ import type { ComponentType, ReactElement } from 'react';
 import { Link, Outlet, MemoryRouter, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import manifest from '../../package.json' with { type: 'json' };
 import { BackButton } from '#components/back-button';
 import { AppRouter } from '../../client/routing/app-router.tsx';
 import { AppThemeProvider } from '../../client/theme/index.ts';
@@ -88,7 +89,7 @@ describe('application shell', () => {
       screen.queryByRole('button', { name: 'Theme' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('link', { name: 'Settings' }),
+      screen.queryByRole('link', { name: 'Application settings' }),
     ).not.toBeInTheDocument();
     expect(
       within(sidebar()).queryByText('Build reliable business systems'),
@@ -96,9 +97,16 @@ describe('application shell', () => {
     expect(
       within(sidebar()).queryByRole('link', { name: 'NocoBase' }),
     ).not.toBeInTheDocument();
+    const version = `v${manifest.version}`;
+    const footer = within(sidebar()).getByRole('link', {
+      name: `Signal Deck ${version}`,
+    });
+    const repositoryUrl = 'https://github.com/mu-xiao-tan/signal-deck';
+    expect(footer).toHaveAttribute('href', repositoryUrl);
     expect(
-      within(sidebar()).getByRole('link', { name: /^Signal Deck v/u }),
-    ).toHaveAttribute('href', 'https://github.com/mu-xiao-tan/signal-deck');
+      within(footer).getByText('Signal Deck', { exact: true }),
+    ).toBeVisible();
+    expect(within(footer).getByText(version, { exact: true })).toBeVisible();
     // shadcn's edge rail, with a translated label in place of its built-in one.
     expect(
       screen.getByRole('button', { name: 'Expand or collapse navigation' }),
@@ -112,7 +120,7 @@ describe('application shell', () => {
     renderApplication('/', true);
     await screen.findByRole('heading', { name: 'App client is ready' });
     expect(
-      screen.queryByRole('link', { name: 'Settings' }),
+      screen.queryByRole('link', { name: 'Application settings' }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('link', { name: /inbox/i }),

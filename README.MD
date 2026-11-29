@@ -4,7 +4,7 @@
 
 产品范围、数据接入、面板、预警及分阶段验收见[需求分析与实施规划](docs/requirements.md)；品牌标志和使用约定见[品牌与界面设计](docs/ui/design-system.md)。
 
-应用底座已同步至 [nocobase-app-starter v0.2.1（`2a5d0c4`）](https://github.com/mu-xiao-tan/nocobase-app-starter/commit/2a5d0c4667511ccd57d771c4b50ff7cabf8e3cd5)，官方 NocoBase Default 基线仍为 `2.0.0-beta.6`。底座提供登录、邀请、用户管理、角色权限、个人资料、头像裁剪、账号安全和语言外观偏好。默认关闭公开注册；未配置邮件时，管理员可以私下分享邀请链接。侧栏页脚显示的是信号台自己的软件版本，而不是模板或框架版本。
+应用底座已同步至 [nocobase-app-starter v0.3.0（`032f5fd`）](https://github.com/mu-xiao-tan/nocobase-app-starter/commit/032f5fdc3bb9ce82f38f306c3e6b318714e40a53)，官方 NocoBase Default 基线仍为 `2.0.0-beta.6`。底座提供登录、邀请、用户管理、角色权限、个人资料、头像裁剪、账号安全和语言外观偏好。默认关闭公开注册；未配置邮件时，管理员可以私下分享邀请链接。侧栏页脚显示的是信号台自己的软件版本，而不是模板或框架版本。
 
 ## Upgrade this application
 
@@ -14,7 +14,7 @@ Complete the target’s requirements in that same upgrade: reconcile dependencie
 
 ## Default and Examples
 
-Default provides the application shell and product capabilities without example plugins or business demo pages. Application-owned business API routes start empty, and new databases receive no article sample data. A bare create-app shows Home and, for administrators, System settings with Users and Permission management (Accounts and permissions), Workflow management for unrestricted administrators (Workflows and automation), Database Explorer (Data and files) and Plugins (System); each module is shown to those its grant admits, such as anyone granted `page:database-explorer/access` for Database Explorer, or the «Plugins · View» settings item (`foundation.plugins` / `read`) for Plugins. Plugins, from `@nocobase/app-plugin-foundation` registered on both Client and Server, lists the plugins the application uses, their versions and states, at `/settings/plugins` under the application base path, with the commands that enable, update or disable each one. The Users and Authorization plugins register their respective settings pages from the start; as business capabilities are developed, the app development skill reconciles missing administration on every iteration, and each actually used configurable capability includes its administration as part of feature delivery. Its built-in Users integration lists direct Authorization Permission Sets as application roles, while access assigned to all authenticated users remains separate. Use `app-template-examples` for article management and runnable plugin demonstrations.
+应用复用原生用户与权限管理。头像菜单打开个人设置弹层（手机上全屏，`/me` 仍可直接访问）；顶栏齿轮进入应用设置。插件清单、数据库浏览器和全局认证等原生工具归入仅 ROOT 可访问的「平台设置」分组，原有 URL 保持不变。插件启停仍通过框架注册流程。详见[设置分层](.agents/rules/settings.md)。
 
 Existing Default installations retain their data when example plugins are unregistered. If an installation already ran the article migration, retain its original migration sources as described in the [upgrade migration rules](.agents/skills/nocobase-app-upgrade/references/edge-cases.md#migrations) before upgrading. Do not erase migration history or delete existing data to make an upgrade start.
 
@@ -47,9 +47,10 @@ pnpm dev
 ```bash
 pnpm exec playwright install chromium
 pnpm exec playwright test tests/playwright/starter-accounts.test.ts
+pnpm exec playwright test tests/playwright/settings-tiers.test.ts
 ```
 
-测试会创建用户和角色，验证关闭公开注册、邀请入驻、显式授权与撤销、资料和头像保存、改密、停用与恢复。不要对正式数据运行。
+测试会创建用户和角色，验证关闭公开注册、邀请入驻、显式授权与撤销、资料和头像保存、改密、停用与恢复，以及 ROOT、受委托管理员和普通成员各自的设置入口。不要对正式数据运行。
 
 ### Develop against another backend
 

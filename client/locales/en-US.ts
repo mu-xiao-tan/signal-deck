@@ -12,6 +12,11 @@ const enUS = {
   // spreading the system one first, `navigation: { ...systemEnUS.navigation, orders: 'Orders' }`, since a group
   // written here replaces the system group of the same name rather than merging with it.
   app: { ...systemEnUS.app, title: 'Signal Deck' },
+  settings: {
+    ...systemEnUS.settings,
+    title: 'Application settings',
+    platform: 'Platform settings',
+  },
   'navigation.brandHome': 'Signal Deck home',
   'auth.brandTitle': 'See what needs your attention',
   'auth.brandDescription':
@@ -29,7 +34,8 @@ const enUS = {
     startDescription: 'Register a new task or start another conversation turn.',
     finishDescription: 'Report a turn result and optionally close its task.',
     reporter: 'AI task reporter',
-    reporterDescription: 'Start turns and submit results without listing tasks.',
+    reporterDescription:
+      'Start turns and submit results without listing tasks.',
     role: 'Task reporter',
     pageTitle: 'Task activity',
     description: 'Review AI tasks, conversation results and elapsed time.',

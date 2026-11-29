@@ -7,6 +7,11 @@ const zhCN: AppResource = {
   ...systemZhCN,
   ...fileUi,
   app: { ...systemZhCN.app, title: '信号台' },
+  settings: {
+    ...systemZhCN.settings,
+    title: '应用设置',
+    platform: '平台设置',
+  },
   'navigation.brandHome': '信号台首页',
   'auth.brandTitle': '一眼看见需要关注的状态',
   'auth.brandDescription':

@@ -41,7 +41,7 @@ export function UserMenu(): ReactElement {
   const toaster = useToaster();
   const resolveError = useAuthenticationErrorResolver();
   const { open } = usePersonalSettingsNavigation();
-  const { config, runtime } = useClientApplication();
+  const { runtime } = useClientApplication();
   const hasPersonalSettings = runtime.routes.some(
     (route) => route.surface === 'personalSettings',
   );
@@ -88,16 +88,7 @@ export function UserMenu(): ReactElement {
         <DropdownMenuSeparator />
         {/* Personal settings come first; Language and Theme stay below as shortcuts to the same preferences. */}
         {hasPersonalSettings && (
-          <DropdownMenuItem
-            className='gap-2'
-            onClick={() => {
-              open(
-                config.get('personalSettings.openMode') === 'dialog'
-                  ? 'dialog'
-                  : 'page',
-              );
-            }}
-          >
+          <DropdownMenuItem className='gap-2' onClick={() => open('dialog')}>
             <UserCog className='size-4' />
             {t('settings.personal.title')}
           </DropdownMenuItem>

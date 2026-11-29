@@ -7,6 +7,7 @@ import {
   buildSettingsCatalog,
 } from '../../routing/route-navigation.js';
 import { withSettingsShell } from '../../routing/settings-shell.js';
+import { PLATFORM_SETTINGS_CATEGORY } from './platform-routes.js';
 
 /**
  * The pages the role editor lists, as this application's menu and System settings arrange them. The authorization
@@ -21,6 +22,8 @@ export function permissionPageCatalog(
     navigation: buildRouteNavigation(routes, new Set()).filter(
       (item) => ![SETTINGS_GROUP, SETTINGS_HOME].includes(item.route.name),
     ),
-    settings: buildSettingsCatalog(routes, new Set()),
+    settings: buildSettingsCatalog(routes, new Set()).filter(
+      ({ route }) => route.category !== PLATFORM_SETTINGS_CATEGORY,
+    ),
   };
 }
