@@ -7,6 +7,9 @@ import {
   type AuthorizationEnv,
 } from '@nocobase/app-plugin-authorization/server';
 import type { Application } from '@nocobase/app-server/application';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import { z } from 'zod';
 import {
   ApiError,
   apiErrorResponse,
@@ -14,13 +17,17 @@ import {
   apiValidator,
   dataResponse,
   defineApiRoutes,
+  defineRootRoutes,
   describeRoute,
   executeIdempotentMutation,
   listResponse,
   type AppApiRouteContribution,
+  type AppRootRouteContribution,
+  toApiError,
 } from '@nocobase/app-server/router';
 import {
   databaseManagerToken,
+  type DatabaseConnection,
   isUniqueConstraintViolation,
   type RepositoryPolicy,
 } from '@nocobase/db';
@@ -42,18 +49,118 @@ import {
   taskView,
   type StartedReportView,
 } from '../task-reporting-contract.js';
+import type {
+  FinishReportInput,
+  ReportView,
+  StartReportInput,
+} from '../task-reporting-contract.js';
+import {
+  taskReportingAgentRules,
+  taskReportingMcpPath,
+} from '../task-reporting-agent.js';
 
-type Env = AuthEnv &
-  AuthorizationEnv & {
-    Variables: {
-      taskAccess: {
-        ownerId: string;
-        tasks: RepositoryPolicy;
-        reports: RepositoryPolicy;
-      };
-    };
-  };
+type Access = {
+  ownerId: string;
+  tasks: RepositoryPolicy;
+  reports: RepositoryPolicy;
+};
+type RequestEnv = AuthEnv & AuthorizationEnv;
+type Env = RequestEnv & { Variables: { taskAccess: Access } };
 const tags = ['Task reporting'];
+
+async function authorizeReporting(
+  authz: AuthorizationEnv['Variables']['authz'],
+  ownerId: string | undefined,
+  action: 'start' | 'finish' | 'view',
+): Promise<Access> {
+  const { principal, keyScope } = authz.identity;
+  const decision = await authz.authorize({
+    resource: reportingResource,
+    action,
+  });
+  const tasks = decision.conditions?.database?.reportedTasks;
+  const reports = decision.conditions?.database?.taskReports;
+  if (
+    !ownerId ||
+    principal.type !== 'user' ||
+    decision.effect === 'deny' ||
+    !tasks ||
+    !reports ||
+    (keyScope && keyScope.objects(reportingResource.id) !== 'all')
+  ) {
+    throw new ApiError({
+      status: 'PERMISSION_DENIED',
+      reason: 'TASK_REPORTING_DENIED',
+      domain: 'signal-deck',
+      message:
+        'This identity cannot perform the requested task reporting operation.',
+    });
+  }
+  return { ownerId, tasks, reports };
+}
+
+function reportingWrites(connection: DatabaseConnection, appName: string) {
+  return {
+    async start(
+      access: Access,
+      key: string,
+      input: StartReportInput,
+    ): Promise<StartedReportView> {
+      try {
+        const { data } = await executeIdempotentMutation<StartedReportView>({
+          connection,
+          key,
+          input,
+          principal: `${appName}:task-reporting:${access.ownerId}`,
+          operation: 'start',
+          authorize: () => {
+            /* 调用方已检查同一请求的权限。 */
+          },
+          authorizeReplay: async (previous) => {
+            const reporting = new TaskReporting(connection, access);
+            await reporting.task(previous.taskId);
+            await reporting.report(previous.runId);
+          },
+          execute: (transaction) =>
+            new TaskReporting(transaction, access).start(input),
+        });
+        return data;
+      } catch (error) {
+        if (!isUniqueConstraintViolation(error)) throw error;
+        throw new ApiError({
+          status: 'ALREADY_EXISTS',
+          reason: 'TASK_REPORT_ID_CONFLICT',
+          domain: 'signal-deck',
+          message: 'A generated task or turn ID already exists.',
+          cause: error,
+        });
+      }
+    },
+    async finish(
+      access: Access,
+      key: string,
+      runId: string,
+      input: FinishReportInput,
+    ): Promise<ReportView> {
+      const { data } = await executeIdempotentMutation<ReportView>({
+        connection,
+        key,
+        input,
+        principal: `${appName}:task-reporting:${access.ownerId}`,
+        operation: `finish:${runId}`,
+        authorize: () => {
+          /* 调用方已检查同一请求的权限。 */
+        },
+        authorizeReplay: async () => {
+          await new TaskReporting(connection, access).report(runId);
+        },
+        execute: (transaction) =>
+          new TaskReporting(transaction, access).finish(runId, input),
+      });
+      return data;
+    },
+  };
+}
 
 export const taskReportingRoutes: AppApiRouteContribution<Application> =
   defineApiRoutes((app) => {
@@ -61,6 +168,7 @@ export const taskReportingRoutes: AppApiRouteContribution<Application> =
     const auth = app.container.resolve(authenticationToken);
     const authorization = app.container.resolve(authorizationToken);
     const connection = app.container.resolve(databaseManagerToken).connection();
+    const writes = reportingWrites(connection, app.appName);
     const authenticate = auth.required({ scopedKeys: true });
     const identify = authorization.middleware();
 
@@ -68,35 +176,35 @@ export const taskReportingRoutes: AppApiRouteContribution<Application> =
       action: 'start' | 'finish' | 'view',
     ): MiddlewareHandler<Env> {
       return async (c, next) => {
-        const context = c.var.authz;
-        const actor = context.identity;
-        const decision = await context.authorize({
-          resource: reportingResource,
-          action,
-        });
-        const tasks = decision.conditions?.database?.reportedTasks;
-        const reports = decision.conditions?.database?.taskReports;
-        if (
-          !c.var.auth ||
-          actor.principal.type !== 'user' ||
-          decision.effect === 'deny' ||
-          !tasks ||
-          !reports ||
-          (actor.keyScope &&
-            actor.keyScope.objects(reportingResource.id) !== 'all')
-        ) {
-          throw new ApiError({
-            status: 'PERMISSION_DENIED',
-            reason: 'TASK_REPORTING_DENIED',
-            domain: 'signal-deck',
-            message:
-              'This identity cannot perform the requested task reporting operation.',
-          });
-        }
-        c.set('taskAccess', { ownerId: c.var.auth.user.id, tasks, reports });
+        c.set(
+          'taskAccess',
+          await authorizeReporting(c.var.authz, c.var.auth?.user.id, action),
+        );
         await next();
       };
     }
+
+    routes.get(
+      '/taskReporting/connection',
+      authenticate,
+      identify,
+      permit('view'),
+      describeRoute({
+        tags,
+        summary: 'Get the remote MCP connection instructions',
+        operationId: 'getTaskReportingConnection',
+        responses: {
+          ...apiErrorResponses,
+          '200': dataResponse(
+            z.object({ path: z.string(), rules: z.string() }),
+          ),
+        },
+      }),
+      (c) =>
+        c.json({
+          data: { path: taskReportingMcpPath, rules: taskReportingAgentRules },
+        }),
+    );
 
     routes.post(
       '/taskReports',
@@ -119,39 +227,17 @@ export const taskReportingRoutes: AppApiRouteContribution<Application> =
       }),
       apiValidator('header', operationHeaders),
       apiValidator('json', startReportInput),
-      async (c) => {
-        const input = c.req.valid('json');
-        const access = c.var.taskAccess;
-        try {
-          const { data } = await executeIdempotentMutation<StartedReportView>({
-            connection,
-            input,
-            key: c.req.valid('header')['idempotency-key'],
-            principal: `${app.appName}:task-reporting:${access.ownerId}`,
-            operation: 'start',
-            authorize: () => {
-              /* 入口中间件已检查当前权限。 */
-            },
-            authorizeReplay: async (previous) => {
-              const reporting = new TaskReporting(connection, access);
-              await reporting.task(previous.taskId);
-              await reporting.report(previous.runId);
-            },
-            execute: (transaction) =>
-              new TaskReporting(transaction, access).start(input),
-          });
-          return c.json({ data }, 201);
-        } catch (error) {
-          if (!isUniqueConstraintViolation(error)) throw error;
-          throw new ApiError({
-            status: 'ALREADY_EXISTS',
-            reason: 'TASK_REPORT_ID_CONFLICT',
-            domain: 'signal-deck',
-            message: 'A generated task or turn ID already exists.',
-            cause: error,
-          });
-        }
-      },
+      async (c) =>
+        c.json(
+          {
+            data: await writes.start(
+              c.var.taskAccess,
+              c.req.valid('header')['idempotency-key'],
+              c.req.valid('json'),
+            ),
+          },
+          201,
+        ),
     );
 
     routes.post(
@@ -177,27 +263,15 @@ export const taskReportingRoutes: AppApiRouteContribution<Application> =
       apiValidator('header', operationHeaders),
       apiValidator('param', reportParams),
       apiValidator('json', finishReportInput),
-      async (c) => {
-        const { runId } = c.req.valid('param');
-        const input = c.req.valid('json');
-        const access = c.var.taskAccess;
-        const { data } = await executeIdempotentMutation({
-          connection,
-          input,
-          key: c.req.valid('header')['idempotency-key'],
-          principal: `${app.appName}:task-reporting:${access.ownerId}`,
-          operation: `finish:${runId}`,
-          authorize: () => {
-            /* 入口中间件已检查当前权限。 */
-          },
-          authorizeReplay: async () => {
-            await new TaskReporting(connection, access).report(runId);
-          },
-          execute: (transaction) =>
-            new TaskReporting(transaction, access).finish(runId, input),
-        });
-        return c.json({ data });
-      },
+      async (c) =>
+        c.json({
+          data: await writes.finish(
+            c.var.taskAccess,
+            c.req.valid('header')['idempotency-key'],
+            c.req.valid('param').runId,
+            c.req.valid('json'),
+          ),
+        }),
     );
 
     routes.get(
@@ -298,6 +372,165 @@ export const taskReportingRoutes: AppApiRouteContribution<Application> =
             pageSize,
           ),
         );
+      },
+    );
+    return new Hono().route('/', routes);
+  });
+
+const replyToTool = async <T extends object>(write: () => Promise<T>) => {
+  try {
+    const body = { data: await write() };
+    return {
+      structuredContent: body,
+      content: [{ type: 'text' as const, text: JSON.stringify(body) }],
+    };
+  } catch (error) {
+    const refusal = toApiError(error);
+    if (!refusal || refusal.code >= 500)
+      throw new Error(
+        'The report could not be confirmed. Retry the same arguments and operation key.',
+        { cause: error },
+      );
+    const body = { error: refusal.toPayload() };
+    return {
+      isError: true,
+      content: [{ type: 'text' as const, text: JSON.stringify(body) }],
+    };
+  }
+};
+
+export const taskReportingMcpRoutes: AppRootRouteContribution<Application> =
+  defineRootRoutes((app) => {
+    const routes = new Hono<RequestEnv>();
+    const auth = app.container.resolve(authenticationToken);
+    const authz = app.container.resolve(authorizationToken);
+    const writes = reportingWrites(
+      app.container.resolve(databaseManagerToken).connection(),
+      app.appName,
+    );
+    const configuredOrigin = app.config.get<string>('app.publicOrigin');
+    const publicOrigin = configuredOrigin
+      ? new URL(configuredOrigin).origin
+      : undefined;
+    const operationKey = operationHeaders.shape['idempotency-key'].describe(
+      'Unix milliseconds, a dot, then a UUID v4. Reuse the key with the same arguments on retry.',
+    );
+
+    routes.all(
+      taskReportingMcpPath,
+      async (c, next) => {
+        const origin = c.req.header('origin');
+        c.header('Cache-Control', 'no-store');
+        if (origin !== undefined && origin !== publicOrigin)
+          return c.json(
+            {
+              jsonrpc: '2.0',
+              id: null,
+              error: { code: -32000, message: 'Origin not allowed.' },
+            },
+            403,
+          );
+        // 只接受显式密钥，不允许浏览器 Cookie 或 Bearer 登录会话替代它。
+        if (
+          !c.req.header('x-api-key') ||
+          c.req.header('cookie') ||
+          c.req.header('authorization')
+        )
+          return c.json(
+            {
+              jsonrpc: '2.0',
+              id: null,
+              error: {
+                code: -32000,
+                message: 'Send a scoped key in x-api-key.',
+              },
+            },
+            401,
+          );
+        await next();
+      },
+      auth.required({ scopedKeys: true }),
+      authz.middleware(),
+      async (c) => {
+        const { keyScope } = c.var.authz.identity;
+        if (
+          !keyScope?.permissions ||
+          keyScope.personless ||
+          (!keyScope.allows(reportingResource, 'start') &&
+            !keyScope.allows(reportingResource, 'finish'))
+        )
+          return c.json(
+            {
+              jsonrpc: '2.0',
+              id: null,
+              error: {
+                code: -32000,
+                message: 'A scoped task reporting key is required.',
+              },
+            },
+            403,
+          );
+
+        const mcp = new McpServer(
+          { name: 'signal-deck-task-reporting', version: '1.0.0' },
+          { instructions: taskReportingAgentRules },
+        );
+        const context = c.var.authz;
+        const ownerId = c.var.auth?.user.id;
+        if (keyScope.allows(reportingResource, 'start')) {
+          mcp.registerTool(
+            'start_task_report',
+            {
+              description:
+                'Start a turn for a new main task, a child task, or an existing task. Save the returned taskId and runId.',
+              inputSchema: z.strictObject({
+                operationKey,
+                report: startReportInput,
+              }),
+            },
+            ({ operationKey, report }) =>
+              replyToTool(async () =>
+                writes.start(
+                  await authorizeReporting(context, ownerId, 'start'),
+                  operationKey,
+                  report,
+                ),
+              ),
+          );
+        }
+        if (keyScope.allows(reportingResource, 'finish')) {
+          mcp.registerTool(
+            'finish_task_report',
+            {
+              description:
+                'Finish the turn identified by runId. An exception requires a reason. Set taskOutcome only to close the task itself.',
+              inputSchema: z.strictObject({
+                operationKey,
+                runId: reportParams.shape.runId,
+                report: finishReportInput,
+              }),
+            },
+            ({ operationKey, runId, report }) =>
+              replyToTool(async () =>
+                writes.finish(
+                  await authorizeReporting(context, ownerId, 'finish'),
+                  operationKey,
+                  runId,
+                  report,
+                ),
+              ),
+          );
+        }
+        const transport = new WebStandardStreamableHTTPServerTransport({
+          enableJsonResponse: true,
+          maxRequestBodySize: 32 * 1024,
+        });
+        try {
+          await mcp.connect(transport);
+          return await transport.handleRequest(c.req.raw);
+        } finally {
+          await mcp.close();
+        }
       },
     );
     return new Hono().route('/', routes);

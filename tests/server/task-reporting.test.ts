@@ -8,7 +8,7 @@ import {
 import { scopedApiKeysToken } from '@nocobase/app-plugin-api-keys/server';
 import { createAppTest } from '@nocobase/app-testing/server';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { expect } from 'vitest';
 import { createStandaloneServer } from '../../server/standalone.js';
 
@@ -256,42 +256,56 @@ test('uses real MCP and scoped API keys; a second account cannot read or finish 
   );
   const auth = { 'x-api-key': issued.secret };
 
-  // 桥接真实应用的隔离数据库，用实际 stdio MCP 客户端调用，不替换服务端逻辑。
+  // 通过标准 HTTP 传输连接真实应用，而不是启动本地 MCP 转发器。
   const loopback = createServer(async (req, res) => {
     const chunks: Buffer[] = [];
     for await (const chunk of req) chunks.push(Buffer.from(chunk));
-    const body = Buffer.concat(chunks).toString();
+    const body = Buffer.concat(chunks);
     const response = await testApp.fetch(
       new Request(new URL(req.url!, 'http://localhost'), {
         method: req.method,
-        headers: {
-          'content-type': 'application/json',
-          'x-api-key': String(req.headers['x-api-key'] ?? ''),
-          'idempotency-key': String(req.headers['idempotency-key'] ?? ''),
-        },
-        ...(body ? { body } : {}),
+        headers: new Headers(
+          Object.entries(req.headers).flatMap(([name, value]) =>
+            typeof value === 'string'
+              ? [[name, value]]
+              : (value ?? []).map((item) => [name, item]),
+          ),
+        ),
+        ...(body.length ? { body } : {}),
       }),
     );
     res
-      .writeHead(response.status, { 'content-type': 'application/json' })
-      .end(await response.text());
+      .writeHead(response.status, Object.fromEntries(response.headers))
+      .end(Buffer.from(await response.arrayBuffer()));
   });
   loopback.listen(0, '127.0.0.1');
   await once(loopback, 'listening');
   const address = loopback.address();
   if (!address || typeof address === 'string')
     throw new Error('Missing loopback port');
-  const transport = new StdioClientTransport({
-    command: process.execPath,
-    args: ['--import', 'tsx', 'cli/task-reporting-mcp.ts'],
-    env: {
-      SIGNAL_DECK_URL: `http://127.0.0.1:${address.port}${testApp.publicBasePath}`,
-      SIGNAL_DECK_API_KEY: issued.secret,
-    },
+  const url = new URL(
+    `${testApp.publicBasePath}/mcp/task-reporting`,
+    `http://127.0.0.1:${address.port}`,
+  );
+  const transport = new StreamableHTTPClientTransport(url, {
+    requestInit: { headers: auth },
   });
   const client = new Client({ name: 'task-reporting-test', version: '1.0.0' });
   try {
+    expect((await fetch(url)).status).toBe(401);
+    expect(
+      (
+        await fetch(url, {
+          headers: { ...auth, origin: 'https://untrusted.example' },
+        })
+      ).status,
+    ).toBe(403);
     await client.connect(transport);
+    expect(client.getInstructions()).toContain('每轮对话开始');
+    expect((await client.listTools()).tools.map((tool) => tool.name)).toEqual([
+      'start_task_report',
+      'finish_task_report',
+    ]);
     const call = async (name: string, args: Record<string, unknown>) => {
       const response = await client.callTool({ name, arguments: args });
       if (response.isError) throw new Error(JSON.stringify(response.content));
@@ -304,6 +318,22 @@ test('uses real MCP and scoped API keys; a second account cannot read or finish 
       operationKey: newOperation(),
       report: main,
     });
+    const invalid = await client.callTool({
+      name: 'finish_task_report',
+      arguments: {
+        operationKey: newOperation(),
+        runId: started.runId,
+        report: { status: 'exception', result: '中断' },
+      },
+    });
+    expect(invalid.isError).toBe(true);
+    expect(JSON.stringify(invalid.content)).toContain('reason');
+    expect(
+      await data(
+        await reporter.session.fetch(`/taskReports/${started.runId}`),
+        200,
+      ),
+    ).toMatchObject({ status: 'unreported' });
     expect((await request('/reportedTasks', { headers: auth })).status).toBe(
       403,
     );
@@ -340,6 +370,16 @@ test('uses real MCP and scoped API keys; a second account cannot read or finish 
         200,
       ),
     ).toMatchObject({ outcome: 'succeeded' });
+    const guide = await data(
+      await reporter.session.fetch('/taskReporting/connection'),
+      200,
+    );
+    expect(guide).toEqual({
+      path: '/mcp/task-reporting',
+      rules: client.getInstructions(),
+    });
+    await keys.revoke(reporter.user.id, issued.key.id);
+    await expect(client.listTools()).rejects.toThrow();
   } finally {
     await client.close();
     const closed = once(loopback, 'close');

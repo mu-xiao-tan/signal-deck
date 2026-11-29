@@ -23,4 +23,5 @@ export const permissionWorkspaceSelection: PermissionWorkspaceSelection = {
       },
     },
   ],
+  pages: { 'reported-tasks': { primary: ['signalDeck.taskReporting'] } },
 };

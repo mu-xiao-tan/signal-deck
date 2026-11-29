@@ -2,11 +2,36 @@
 
 信号台只记录客户端明确提交的主任务、子任务和对话轮次，不按来源、会话或摘要猜测归属。子任务只允许挂在主任务下。`taskId` 标识一件任务，`runId` 标识其中一次对话；跨会话继续用原 `taskId`，每轮拿新 `runId`。
 
-## 鉴权
+## 接入智能体
 
-1. 管理员在用户管理中把「任务上报员」分配给需要上报的账号，不给默认成员角色授予全局权限。
-2. 该账号进入「个人设置 → API 密钥」，使用「AI 任务上报」模板创建有到期时间的密钥。模板只允许提交开始和结束，不能查询任务；登录账号可查询自己的记录。每个客户端可以单独签发和撤销密钥。
-3. 客户端用 `x-api-key` 发送密钥；不要把它写进项目配置、对话内容或源代码。接口文档见登录后的 `/api/swagger/docs`（路径相对于应用入口）。
+1. 管理员在用户管理中把「任务上报员」分配给指定账号。该角色可进入「任务记录」，只能查看自己的任务和轮次；默认成员没有这项权限。
+2. 登录后，进入「任务记录 → 接入智能体」。从「个人设置 → API 密钥」用「AI 任务上报」模板创建限权密钥。密钥只允许开始和结束上报，不可查询任务；每个客户端可独立签发、撤销。
+3. 在支持 **Streamable HTTP** 与自定义请求头的 MCP 客户端配置服务地址（开发环境为 `https://signal-deck.woodcoal.cn/mcp/task-reporting`）和 `x-api-key`。不需要项目源码、Node.js 或本地桥接进程。
+4. 从页面复制「智能体规则」，保存到客户端的项目指令（如 `AGENTS.md` 或 `CLAUDE.md`）。服务端也在 MCP 初始化时发送同一份规则，但不是所有客户端都把初始化说明交给模型。密钥放客户端的私有配置或密钥管理，不写进规则、对话或版本库。
+
+支持 `mcpServers` JSON 的客户端示例（字段格式以客户端为准）：
+
+```json
+{
+  "mcpServers": {
+    "signal-deck": {
+      "type": "http",
+      "url": "https://signal-deck.woodcoal.cn/mcp/task-reporting",
+      "headers": { "x-api-key": "<在本地填入限权密钥>" }
+    }
+  }
+}
+```
+
+连接后应能发现 `start_task_report({ operationKey, report })` 和 `finish_task_report({ operationKey, runId, report })`。两者的 `report` 与下方 HTTP JSON 相同，操作键格式与 `Idempotency-Key` 相同。成功时读取返回的 `data`；失败时先看工具错误，不将工具调用完成当作上报成功。
+
+### 看效果
+
+让 Agent 处理一次简单任务，或显式要求它调用上述两个工具做一次试报。打开 [任务记录](https://signal-deck.woodcoal.cn/tasks)，点击任务名称，检查主子关系、轮次状态、结果、异常原因和各自耗时。长时间未收到结束仍是「未收到结束上报」，不会自动判失败。
+
+规则约束 Agent 正常运行时的行为；MCP 本身不会监听客户端对话，更不能在 Agent 进程被杀后代报。要强制捕获此类中断，应由接入方的宿主钩子记录。
+
+HTTP 直接调用和查询仍可使用，接口文档在登录后的 `/api/swagger/docs`。
 
 ## HTTP API
 
@@ -57,13 +82,3 @@
 ### 不合规提交与重报
 
 `400 INVALID_INPUT` 的 `error.fieldViolations` 指明错在哪个字段。非法父任务、已结单、无权限或 ID 不存在也会明确拒绝，不补猜或写入部分结果。被明确拒绝且未落库的请求可以修正后提交；超时、断线或未知结果则先原样重发，不要换新键。24 小时后不会重放该回执，应由有查看权限的账号核对记录后再决定，不要盲目新建。已结束轮次允许重复提交完全相同的结果，但拒绝以不同结果覆盖。
-
-## MCP（stdio）
-
-在有本项目源码和依赖的客户端机器，把工作目录设为项目根目录。将 `SIGNAL_DECK_API_KEY` 注入 MCP 子进程环境；`SIGNAL_DECK_URL` 可设置为应用完整入口（含基础路径），默认 `https://signal-deck.woodcoal.cn/`。
-
-```bash
-node --import tsx cli/task-reporting-mcp.ts
-```
-
-注册两个工具：`start_task_report({ operationKey, report })` 和 `finish_task_report({ operationKey, runId, report })`。`report` 与 HTTP JSON 相同。客户端在每轮前后调用并保存回执；MCP 不会自动监听未配置的 AI 客户端，也不会从聊天文字补报。
