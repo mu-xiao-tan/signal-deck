@@ -193,7 +193,7 @@ it.each(['link', 'breadcrumb'])(
     const target =
       destination === 'link'
         ? await screen.findByRole('link', { name: 'Other module page' })
-        : await screen.findByRole('link', { name: 'System settings' });
+        : await screen.findByRole('link', { name: 'Application settings' });
     await user.click(target);
     expect(await screen.findByRole('alertdialog')).toBeVisible();
     await user.click(
@@ -319,7 +319,7 @@ it.each(['breadcrumb', 'back'])(
       await waitFor(() => expect(draft).not.toBeVisible());
       expect(beforeUnload()).toBe(true);
       expect(
-        screen.queryByRole('link', { name: 'System settings' }),
+        screen.queryByRole('link', { name: 'Application settings' }),
       ).not.toBeInTheDocument();
       // Permission-sensitive breadcrumbs are absent during the check. Exercise
       // the same destination through the router, then the real breadcrumb after recovery.
@@ -328,7 +328,9 @@ it.each(['breadcrumb', 'back'])(
           destination === 'breadcrumb'
             ? duringRecheck
               ? screen.getByRole('button', { name: 'Open settings' })
-              : await screen.findByRole('link', { name: 'System settings' })
+              : await screen.findByRole('link', {
+                  name: 'Application settings',
+                })
             : screen.getByRole('button', { name: 'Browser back' }),
         );
       };
@@ -396,7 +398,7 @@ it('restores the draft and restarts only the mounted data effect after permissio
     await waitFor(() => expect(draft).not.toBeVisible());
     expect(count('/users')).toBe(users);
     expect(
-      screen.queryByRole('link', { name: 'System settings' }),
+      screen.queryByRole('link', { name: 'Application settings' }),
     ).not.toBeInTheDocument();
     await userEvent.click(
       screen.getByRole('button', { name: 'Open settings' }),
@@ -456,7 +458,7 @@ it('drops a hidden draft and its shell guard when the final permission result de
   expect(draft).not.toBeInTheDocument();
   await waitFor(() => expect(beforeUnload()).toBe(false));
   await userEvent.click(
-    await screen.findByRole('link', { name: 'System settings' }),
+    await screen.findByRole('link', { name: 'Application settings' }),
   );
   expect(
     await screen.findByRole('heading', { name: 'Settings destination' }),

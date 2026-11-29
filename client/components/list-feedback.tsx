@@ -18,7 +18,6 @@ import { PendingButton } from '#components/pending-button';
 import {
   Empty,
   EmptyContent,
-  EmptyDescription,
   EmptyMedia,
   EmptyTitle,
 } from '#components/ui/empty';
@@ -34,7 +33,7 @@ const feedback = {
 export interface ListFeedbackProps {
   readonly state: ListState;
   readonly children?: ReactNode;
-  /** Business empty content applies only after a successful unfiltered read. */
+  /** 在查询成功且无数据时替换默认提示。 */
   readonly empty?: ReactNode;
   /** Optional business-specific action; the standard create action belongs in the page header. */
   readonly emptyAction?: ReactNode;
@@ -163,8 +162,7 @@ export function ListFeedback({
   const [key, fallback, Icon] = feedback[state];
   const isError =
     state === 'failed' || state === 'forbidden' || state === 'unauthenticated';
-  const showCustomEmpty =
-    state === 'empty' && (empty !== undefined || emptyAction !== undefined);
+  const showEmptyAction = state === 'empty' && emptyAction !== undefined;
 
   return (
     <>
@@ -175,17 +173,14 @@ export function ListFeedback({
         <EmptyMedia className='mb-0 size-4 text-muted-foreground'>
           <Icon aria-hidden='true' className='size-4' />
         </EmptyMedia>
-        <EmptyTitle className='text-sm font-medium text-muted-foreground'>
-          {t(key, { defaultValue: fallback })}
+        <EmptyTitle className='text-sm font-medium wrap-anywhere text-muted-foreground'>
+          {state === 'empty' && empty != null
+            ? empty
+            : t(key, { defaultValue: fallback })}
         </EmptyTitle>
       </Empty>
-      {showCustomEmpty ? (
+      {showEmptyAction ? (
         <EmptyContent className='max-w-full px-4 pb-4 text-center'>
-          {empty !== undefined ? (
-            <EmptyDescription className='max-w-md wrap-anywhere'>
-              {empty}
-            </EmptyDescription>
-          ) : null}
           {emptyAction}
         </EmptyContent>
       ) : null}

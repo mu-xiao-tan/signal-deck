@@ -90,7 +90,7 @@ test('invitation-only account lifecycle from a fresh starter application', async
       member.getByRole('button', { name: 'Open account menu' }),
     ).toBeVisible();
     await expect(
-      member.getByRole('button', { name: 'System settings', exact: true }),
+      member.getByRole('link', { name: 'Application settings', exact: true }),
     ).toHaveCount(0);
     await member.goto(url('settings/user-invitations'));
     await expect(
@@ -146,14 +146,18 @@ test('invitation-only account lifecycle from a fresh starter application', async
     expect(revoke.status()).toBe(200);
     expect((await member.request.get(url('api/users'))).status()).toBe(403);
 
+    const originalUrl = new URL(member.url());
+    const profileUrl = new URL(originalUrl);
+    profileUrl.searchParams.set('personalSettings', 'profile');
     await member.getByRole('button', { name: 'Open account menu' }).click();
     await member.getByRole('menuitem', { name: 'Personal settings' }).click();
-    await expect(member).toHaveURL(url('me/profile'));
+    await expect(member).toHaveURL(profileUrl.href);
+    const personal = member.getByRole('dialog', { name: 'Personal settings' });
     await expect(
-      member.getByRole('heading', { name: 'Profile', exact: true }),
+      personal.getByRole('heading', { name: 'Profile', exact: true }),
     ).toBeVisible();
-    const display = member.getByLabel('Display name');
-    const save = member.getByRole('button', { name: 'Save', exact: true });
+    const display = personal.getByLabel('Display name');
+    const save = personal.getByRole('button', { name: 'Save', exact: true });
     await display.fill('   ');
     await save.click();
     await expect(member.getByText('Enter a display name.')).toBeVisible();
@@ -161,7 +165,7 @@ test('invitation-only account lifecycle from a fresh starter application', async
     await save.click();
     await expect(member.getByText('Profile saved.')).toBeVisible();
     const avatar = member
-      .getByRole('button', { name: 'Open account menu' })
+      .getByRole('button', { name: 'Open account menu', includeHidden: true })
       .locator('img');
     await expect(avatar).toHaveCount(0);
     const rejected = await member.request.post(url('api/auth/update-user'), {
@@ -172,7 +176,7 @@ test('invitation-only account lifecycle from a fresh starter application', async
     expect(await rejected.json()).toMatchObject({
       code: 'INVALID_AVATAR_IMAGE',
     });
-    const file = member.locator('input[type=file]');
+    const file = personal.locator('input[type=file]');
     await file.setInputFiles({
       name: 'avatar.png',
       mimeType: 'image/png',
@@ -180,7 +184,7 @@ test('invitation-only account lifecycle from a fresh starter application', async
     });
     await expect(
       member
-        .getByRole('dialog')
+        .getByRole('dialog', { name: 'Crop avatar' })
         .getByText('Choose a readable JPEG, PNG or WebP image up to 10 MB.'),
     ).toBeVisible();
     await member.getByRole('button', { name: 'Cancel', exact: true }).click();
@@ -246,6 +250,8 @@ test('invitation-only account lifecycle from a fresh starter application', async
     await member.screenshot({
       path: test.info().outputPath('profile-desktop.png'),
     });
+    await personal.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(member).toHaveURL(originalUrl.href);
 
     await member.goto(url('me/security'));
     await member
@@ -287,7 +293,9 @@ test('invitation-only account lifecycle from a fresh starter application', async
     ).toBe(200);
     await signIn(member, email, nextPassword);
     await member.goto(url('me/profile'));
-    await expect(display).toHaveValue('Maintained profile');
+    await expect(member.getByLabel('Display name')).toHaveValue(
+      'Maintained profile',
+    );
     await expect(avatar).toHaveAttribute('src', savedAvatar!);
     await member.getByRole('button', { name: 'Remove avatar' }).click();
     await expect(avatar).toHaveCount(0);

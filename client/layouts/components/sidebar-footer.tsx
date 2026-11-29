@@ -43,38 +43,35 @@ function repositoryLink(value: string | undefined): string | undefined {
 }
 
 const itemClass =
-  'flex min-h-14 min-w-0 items-center justify-between gap-3 rounded-md bg-muted px-3 py-2';
+  'flex min-h-11 items-center justify-between gap-2 rounded-md bg-sidebar-accent/50 px-2.5 py-1.5';
 
 /** 展开侧栏和手机导航共用的当前软件信息。 */
 export function AppSidebarFooter(): ReactElement {
   const { t } = useTranslation();
   const softwareName = t('app.title', { defaultValue: defaultSoftwareName });
   const software = (
-    <span className='grid min-w-0 gap-1'>
-      <span className='truncate text-sm leading-tight font-semibold'>
+    <span className='grid min-w-0 gap-px text-xs leading-snug'>
+      <span className='wrap-anywhere text-[0.8125rem] font-medium text-sidebar-foreground'>
         {softwareName}
-      </span>
-      <span className='truncate text-xs leading-tight text-muted-foreground'>
-        {`v${version}`}
+      </span>{' '}
+      <span className='wrap-anywhere font-mono text-[0.6875rem]'>
+        v{version}
       </span>
     </span>
   );
 
   return (
-    <SidebarFooter className='shrink-0 px-3 py-2 text-sidebar-foreground'>
+    <SidebarFooter className='shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden'>
       {href ? (
         <a
           aria-label={`${softwareName} v${version}`}
-          className={`${itemClass} hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring`}
+          className={`${itemClass} hover:bg-sidebar-accent focus-visible:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring`}
           href={href}
           rel='noopener noreferrer'
           target='_blank'
         >
           {software}
-          <ArrowUpRight
-            aria-hidden='true'
-            className='size-3.5 shrink-0 text-muted-foreground'
-          />
+          <ArrowUpRight aria-hidden='true' className='size-3 shrink-0' />
         </a>
       ) : (
         <div className={itemClass}>{software}</div>

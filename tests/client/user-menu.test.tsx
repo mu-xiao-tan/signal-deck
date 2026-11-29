@@ -1,5 +1,5 @@
 import { AppThemeProvider } from '../../client/theme/index.js';
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { useLocation } from 'react-router';
@@ -7,6 +7,20 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { UserMenu } from '../../client/layouts/components/user-menu.js';
 import { renderAuthenticatedClient } from '../helpers/authenticated-client.js';
+
+// A valid 192 × 192 JPEG matching the avatar update endpoint’s contract.
+const avatar =
+  'data:image/jpeg;base64,' +
+  '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAKBueIx4ZKCMgoy0qqC+8P//8Nzc8P//////////' +
+  '////////////////////////////////////////////////2wBDAaq0tPDS8P//////////' +
+  '////////////////////////////////////////////////////////////////////wAAR' +
+  'CADAAMADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAP/xAAUEAEAAAAAAAAAAAAA' +
+  'AAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAM' +
+  'AwEAAhEDEQA/AIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
+  'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
+  'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
+  'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
+  'AAAAAAAAAAAAAA//2Q==';
 
 // jsdom has no media queries; the real account menu includes the theme provider.
 beforeEach(() => {
@@ -53,29 +67,26 @@ it('uses CJK name endings in the avatar while retaining the full account name an
   });
   expect(trigger).toHaveTextContent(view.session.user.email[0]!.toUpperCase());
   await act(async () => {
-    const response = await view
-      .identity()
-      .client.updateUser({ image: 'https://example.test/avatar.png' });
+    const response = await view.identity().client.updateUser({ image: avatar });
     expect(response.error).toBeNull();
     await view.identity().refresh();
   });
-  expect(trigger.querySelector('img')).toHaveAttribute(
-    'src',
-    'https://example.test/avatar.png',
-  );
+  expect(trigger.querySelector('img')).toHaveAttribute('src', avatar);
   expect(trigger).not.toHaveTextContent('周');
 });
 
 function Location(): ReactElement {
-  return <output aria-label='Location'>{useLocation().pathname}</output>;
+  const { pathname, search } = useLocation();
+  return <output aria-label='Location'>{pathname + search}</output>;
 }
 
-it('opens personal settings from the first account menu entry', async () => {
+it('opens personal settings as an overlay from the first account menu entry', async () => {
   await renderAuthenticatedClient(
     <AppThemeProvider>
       <UserMenu />
       <Location />
     </AppThemeProvider>,
+    { route: '/orders?status=open' },
   );
   const user = userEvent.setup();
   // The trigger also opens on hover. Open it from the keyboard so no hover timer can close the menu again while the
@@ -87,7 +98,9 @@ it('opens personal settings from the first account menu entry', async () => {
   );
   expect(first).toHaveTextContent('Personal settings');
   await user.click(first!);
-  expect(
-    await screen.findByRole('status', { name: 'Location' }),
-  ).toHaveTextContent('/me');
+  await waitFor(() =>
+    expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(
+      /^\/orders\?status=open&personalSettings=$/u,
+    ),
+  );
 });

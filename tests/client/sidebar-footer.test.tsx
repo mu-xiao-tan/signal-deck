@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 // 清单在首次加载时读取；静态导入会早于各用例设置的清单。
@@ -23,6 +23,8 @@ it('prefers the release site when a repository is also configured', async () => 
 
   const link = screen.getByRole('link', { name: 'Example App v1.4.0' });
   expect(link).toHaveAttribute('href', 'https://example.test/releases');
+  expect(within(link).getByText('Example App', { exact: true })).toBeVisible();
+  expect(within(link).getByText('v1.4.0', { exact: true })).toBeVisible();
   expect(link.querySelector('.lucide-arrow-up-right')).toBeInTheDocument();
 });
 

@@ -273,7 +273,7 @@ describe('System settings navigation', () => {
   });
 });
 
-it('places database browsing in System and hides its card when access is denied', () => {
+it('places database browsing in Platform settings and hides the empty category when access is denied', () => {
   const routes = resolveAppClientContributions([
     {
       packageName: app,
@@ -286,10 +286,7 @@ it('places database browsing in System and hides its card when access is denied'
   const page = find(routes, 'databaseExplorer');
   expect(page.path).toBe('/settings/database-explorer');
   expect(page.auth).toBe('required');
-  expect(page.authz).toEqual({
-    resource: { type: 'page', id: 'database-explorer' },
-    action: 'access',
-  });
+  expect(page.authz).toBe('unrestricted');
   const account = [
     'systemSettings.account',
     [
@@ -302,11 +299,11 @@ it('places database browsing in System and hides its card when access is denied'
     account,
     workflowCategory,
     [
-      'systemSettings.system',
+      'systemSettings.platform',
       [['databaseExplorer', '/settings/database-explorer']],
     ],
   ]);
-  // The empty System category is hidden; Accounts and permissions stays.
+  // Accounts and permissions remains available when the Platform group is empty.
   expect(catalog(routes, new Set([routeKey(page)]))).toEqual([
     account,
     workflowCategory,

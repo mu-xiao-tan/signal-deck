@@ -213,11 +213,11 @@ it('opens the settings navigation from the Settings entry and leads back', async
     ).toHaveAttribute('aria-current', 'page'),
   );
   const entry = within(screen.getByTestId('header-actions')).getByRole('link', {
-    name: 'System settings',
+    name: 'Application settings',
   });
   expect(entry).toHaveAttribute('href', '/settings');
   expect(
-    within(navigation).queryByRole('link', { name: 'System settings' }),
+    within(navigation).queryByRole('link', { name: 'Application settings' }),
   ).toBeNull();
   expect(
     screen.queryByRole('navigation', { name: 'Resources' }),
@@ -246,6 +246,11 @@ it('opens the settings navigation from the Settings entry and leads back', async
   );
   await act(() => runtime.changeLanguage('zh-CN'));
   expect(
+    within(screen.getByTestId('header-actions')).getByRole('link', {
+      name: '应用设置',
+    }),
+  ).toHaveAttribute('href', '/settings');
+  expect(
     within(screen.getByRole('navigation', { name: '设置导航' })).getByRole(
       'link',
       { name: '用户管理' },
@@ -262,7 +267,7 @@ it('shows the settings navigation in the mobile drawer', async () => {
   await setup(<AppLayout routes={settingsFixture()} />);
   fireEvent.click(
     within(screen.getByTestId('header-actions')).getByRole('link', {
-      name: 'System settings',
+      name: 'Application settings',
     }),
   );
   fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
@@ -355,7 +360,7 @@ it('shows personal settings in their own navigation and keeps the way back acros
   expect(screen.getByText('Ada Lovelace')).toBeVisible();
   const shortcut = within(screen.getByTestId('header-actions')).getByRole(
     'link',
-    { name: 'System settings' },
+    { name: 'Application settings' },
   );
   expect(shortcut).toHaveAttribute('href', '/settings');
   expect(shortcut).not.toHaveAttribute('aria-current');
@@ -477,7 +482,12 @@ function DeclaredTrail({ list }: { readonly list: string }) {
 }
 
 it.each([
-  ['System settings', '/settings/skills/new', '/settings/skills', '/settings'],
+  [
+    'Application settings',
+    '/settings/skills/new',
+    '/settings/skills',
+    '/settings',
+  ],
   ['Personal settings', '/me/skills/new', '/me/skills', '/me'],
   [undefined, '/projects/skills/new', '/projects/skills', undefined],
 ] as const)(

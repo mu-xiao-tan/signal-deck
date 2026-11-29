@@ -1,17 +1,14 @@
-import {
-  defineSystemSettingsRoutes,
-  SYSTEM_SETTINGS_CATEGORIES,
-} from '@nocobase/app-client/plugins';
-import { DATABASE_EXPLORER_ACCESS } from '@nocobase/app-plugin-database-explorer/client';
+import { defineSystemSettingsRoutes } from '@nocobase/app-client/plugins';
 import { Database } from 'lucide-react';
+import { PLATFORM_SETTINGS_CATEGORY } from '../platform-routes.js';
 
 export default defineSystemSettingsRoutes([
   {
-    parent: SYSTEM_SETTINGS_CATEGORIES.system,
+    parent: PLATFORM_SETTINGS_CATEGORY,
     name: 'databaseExplorer',
     path: '/database-explorer',
     auth: 'required',
-    authz: DATABASE_EXPLORER_ACCESS,
+    authz: 'unrestricted',
     navigation: {
       title: 'databaseExplorer.title',
       description: 'databaseExplorer.description',

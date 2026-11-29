@@ -25,11 +25,13 @@ Navigation groups retain their expanded or collapsed state while the navigation 
 从底座新建项目时，完成以下品牌替换后再交付：
 
 - **后台左上角**：使用[应用品牌资产](../../docs/ui/design-system.md)。展开时使用图形与字标合一的横版标志，折叠时只显示独立图标。复用 [AppBrand](../../client/layouts/components/app-brand.tsx)，保留品牌链接的本地化无障碍名称。
-- **后台左下角**：展开的桌面侧栏和手机导航用随主题变化的浅底色块展示软件信息，不加顶部分隔线。名称使用当前界面语言的 `app.title`，缺少翻译时回退到 `package.json` 的 `displayName` 或 `name`；名称与导航正文同字号，下一行用次要色和小一档字号展示 `version`。`homepage` 优先，否则使用项目的 HTTP(S) 仓库地址；仅有可用链接时整块可点击并显示右侧箭头。桌面折叠时不渲染。这里不展示 `nocobase.defaultTemplateVersion` 或框架宣传。
+- **后台左下角**：展开的桌面侧栏和手机导航用随主题变化的浅底色块分两行展示软件名称和版本，不加顶部分隔线，桌面折叠为图标时隐藏。名称使用当前界面语言的 `app.title`，缺少翻译时回退到 `package.json` 的 `displayName` 或 `name`。版本号使用主题等宽字体和 `0.6875rem`（默认 11px），是通用字号规则 F2 的局部例外。`homepage` 优先，否则使用项目的 HTTP(S) 仓库地址；仅有可用链接时整块可点击并显示右侧箭头。这里不展示 `nocobase.defaultTemplateVersion` 或框架宣传。
 - **登录页**：用实际项目名称、用途和功能说明替换 NocoBase 的通用宣传标题、说明及卖点；没有对应内容的宣传区块可省略。按项目支持的语言在应用自己的 locale 文件中覆盖文案，保留原有登录流程。
 - **验收**：在浏览器检查浅色和深色下的桌面侧栏、手机导航及登录页，确认标志与项目一致，页脚显示软件版本，且只在配置可用地址时可以点击。
 
 ## Account menu and session
+
+设置入口、弹层与授权遵循[设置分层](settings.md)。
 
 Personal settings is the account menu's first item. Theme lives in the account menu as a submenu beside Language, rather than a separate header action. Both are shortcuts to the same preferences as the Language and appearance personal settings page, which shares `useLocaleChange` with the Language submenu. `client/theme/theme-settings.tsx` renders menu radio groups for color mode and theme preset; the existing theme providers own selection, persistence and restoration. Keep it inside `DropdownMenuContent` for pointer, touch and keyboard navigation.
 
@@ -54,7 +56,3 @@ Keep the identity-keyed `SessionPreparation` boundary: mounted private list cond
 ## Page data freshness
 
 Follow the synchronized [page data freshness rules](../skills/nocobase-app-development/references/frontend/references/page-freshness.md): ordinary pages have no persistent Refresh action. Preserve contextual read retries, write invalidation and live progress updates. Dependency upgrades do not rewrite application-owned pages or installed Registry source; reconcile them through the template upgrade workflow.
-
-## Plugins page
-
-Plugins belongs in System settings under the System category, from `@nocobase/app-plugin-foundation`. It lists the plugins the application uses with the commands that enable, update or disable them; it has no detail pages and no switches. Use the permission-filtered settings catalog rather than a separate sidebar footer entry. Replace the whole page with `routeComponentOverrides` for the route id `@nocobase/app-plugin-foundation:plugins` rather than registering a second page.

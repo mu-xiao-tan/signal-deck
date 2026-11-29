@@ -209,8 +209,8 @@ describe('shared table and card feedback', () => {
       />,
       options,
     );
-    expect(screen.getByText(enUS.listFeedback.empty)).toBeVisible();
-    expect(screen.getByText('Business empty')).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent(/^Business empty$/u);
+    expect(screen.queryByText(enUS.listFeedback.empty)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Create record' })).toBeVisible();
   });
 

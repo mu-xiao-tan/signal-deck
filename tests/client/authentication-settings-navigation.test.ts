@@ -2,6 +2,7 @@ import { resolveAppClientContributions } from '@nocobase/app-client/plugins';
 import authentication from '@nocobase/app-plugin-authentication/client/plugin';
 import { describe, expect, it } from 'vitest';
 
+import { placePlatformSettings } from '../../client/pages/settings/platform-routes.js';
 import { createApplicationRoutes } from '../../client/routes.js';
 import {
   buildPersonalSettingsNavigation,
@@ -12,7 +13,7 @@ import {
 
 // The application declares no authentication page of its own: both come from the plugin it registers.
 function resolve() {
-  const plugin = authentication();
+  const plugin = placePlatformSettings(authentication());
   return resolveAppClientContributions([
     {
       packageName: '@nocobase/app-template-default',
@@ -28,26 +29,30 @@ function resolve() {
 }
 
 describe('the authentication plugin’s settings pages in the application', () => {
-  it('lists Authentication under Accounts and permissions, and hides it when denied', () => {
+  it('lists global Authentication in Platform settings, and hides it when denied', () => {
     const routes = resolve();
-    const accounts = (denied: Set<string>) =>
+    const platform = (denied: Set<string>) =>
       buildSettingsCatalog(routes, denied)
-        .find(({ route }) => route.name === 'systemSettings.account')
+        .find(({ route }) => route.name === 'systemSettings.platform')
         ?.modules.map(({ target }) => target.path) ?? [];
-    expect(accounts(new Set())).toContain('/settings/authentication');
+    expect(platform(new Set())).toContain('/settings/authentication');
     const page = buildSettingsCatalog(routes, new Set())
       .flatMap(({ modules }) => modules)
       .find(({ target }) => target.path === '/settings/authentication')!;
-    expect(accounts(new Set([routeKey(page.route)]))).not.toContain(
+    expect(page.target.authz).toBe('unrestricted');
+    expect(platform(new Set([routeKey(page.target)]))).not.toContain(
       '/settings/authentication',
     );
   });
 
-  it('opens Account and security first from /me', () => {
+  it('opens Profile first and keeps Account and security in the personal menu', () => {
     const menu = buildPersonalSettingsNavigation(resolve(), new Set());
     expect(menu.map(({ route }) => route.name)).toEqual([
       'personalSettings.account',
     ]);
-    expect(firstNavigationPage(menu)?.path).toBe('/me/security');
+    expect(firstNavigationPage(menu)?.path).toBe('/me/profile');
+    expect(menu[0]?.children.map(({ route }) => route.path)).toContain(
+      '/me/security',
+    );
   });
 });

@@ -521,7 +521,7 @@ it('marks relations, keeps only notes about what is shown and names the open tab
 
   // The header's way back leads to this connection's tables, not out of the page.
   expect(trail()).toEqual([
-    { label: 'System settings', to: '/settings' },
+    { label: 'Application settings', to: '/settings' },
     {
       label: 'Database',
       to: {

@@ -100,11 +100,11 @@ it('explains when there is nothing to manage', async () => {
   expect(screen.queryByRole('status', { name: 'Route' })).toBeNull();
 });
 
-it('links the System settings breadcrumb back to the home from a module view', async () => {
+it('links the Application settings breadcrumb back to the home from a module view', async () => {
   await mount({}, '/settings/roles');
   const trail = await screen.findByRole('navigation', { name: 'Breadcrumb' });
   expect(
-    await within(trail).findByRole('link', { name: 'System settings' }),
+    await within(trail).findByRole('link', { name: 'Application settings' }),
   ).toHaveAttribute('href', '/main/settings');
   expect(within(trail).getByText('Roles & permissions')).toBeVisible();
 });
@@ -112,10 +112,10 @@ it('links the System settings breadcrumb back to the home from a module view', a
 it('opens workflow definitions and switches to execution history', async () => {
   const user = userEvent.setup();
   await mount({}, '/settings/workflows/definitions');
-  expect(await screen.findByText('No data yet')).toBeVisible();
   expect(
-    screen.getByText(/In your project repository, tell the Agent/),
+    await screen.findByText(/In your project repository, tell the Agent/),
   ).toBeVisible();
+  expect(screen.queryByText('No data yet')).not.toBeInTheDocument();
   expect(
     screen.getByRole('link', { name: 'View documentation' }),
   ).toHaveAttribute(
@@ -134,8 +134,10 @@ it('opens workflow definitions and switches to execution history', async () => {
 
 it('shows the workflow management guidance and guide in Chinese', async () => {
   await mount({ locale: 'zh-CN' }, '/settings/workflows/definitions');
-  expect(await screen.findByText('暂无数据')).toBeVisible();
-  expect(screen.getByText(/在项目仓库中向 Agent 描述需求/)).toBeVisible();
+  expect(
+    await screen.findByText(/在项目仓库中向 Agent 描述需求/),
+  ).toBeVisible();
+  expect(screen.queryByText('暂无数据')).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: '查看文档' })).toHaveAttribute(
     'href',
     'https://docs.nocobase.com/zh-CN/core/developing-apps/business-workflows/',
@@ -148,6 +150,6 @@ it('opens execution history directly in Chinese', async () => {
     'aria-selected',
     'true',
   );
-  expect(screen.getByText('暂无数据').closest('[role=status]')).toBeVisible();
-  expect(screen.getByText('暂无流程执行记录。')).toBeVisible();
+  expect(screen.getByRole('status')).toHaveTextContent('暂无流程执行记录。');
+  expect(screen.queryByText('暂无数据')).not.toBeInTheDocument();
 });

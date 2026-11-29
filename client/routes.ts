@@ -3,9 +3,12 @@ import { ClipboardList, Home } from 'lucide-react';
 import personalSettingsRoutes from './pages/me/routes.js';
 import workflowSettingsRoutes from './pages/settings/workflows/routes.js';
 import settingsShellRoutes from './pages/settings/shell-routes.js';
+import { platformSettingsCategory } from './pages/settings/platform-routes.js';
 import invitationSettingsRoutes from './pages/settings/user-invitations/routes.js';
+import plugins from './plugins.js';
 import {
   defineAppRoutes,
+  type AppClientPlugins,
   type AppClientRouteContribution,
 } from '@nocobase/app-client/plugins';
 
@@ -79,17 +82,23 @@ const appRoutes: AppClientRouteContribution = defineAppRoutes([
   },
 ]);
 
-// The System settings shell shows only the modules a viewer may open. The Users and Authorization plugins contribute
-// their modules to the same shell as Workflow management and Database Explorer, and `@nocobase/app-plugin-notification`
-// adds Messages › Notifications.
-export function createApplicationRoutes(): readonly AppClientRouteContribution[] {
+// 应用和插件共用同一个设置壳；插件路由随各自的注册启停。
+export function createApplicationRoutes(
+  registered: AppClientPlugins = plugins,
+): readonly AppClientRouteContribution[] {
   return [
     appRoutes,
     settingsShellRoutes,
+    platformSettingsCategory,
     invitationSettingsRoutes,
     personalSettingsRoutes,
     workflowSettingsRoutes,
-    databaseExplorerRoutes,
+    ...(registered.plugins.some(
+      ({ packageName }) =>
+        packageName === '@nocobase/app-plugin-database-explorer',
+    )
+      ? [databaseExplorerRoutes]
+      : []),
   ];
 }
 

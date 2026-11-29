@@ -22,7 +22,7 @@ it('browses real database tables and fields as an administrator', async () => {
   expect(within(fields).getAllByText('Primary key').length).toBeGreaterThan(0);
 });
 
-it('lets a member holding only the page grant browse', async () => {
+it('does not let a legacy database page grant expose database information', async () => {
   await renderAuthenticated(<DatabaseExplorerPage />, {
     route: '/settings/database-explorer',
     member: true,
@@ -33,9 +33,10 @@ it('lets a member holding only the page grant browse', async () => {
       },
     ],
   });
-  expect(
-    await screen.findByRole('list', { name: 'Tables in main' }),
-  ).toBeInTheDocument();
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'You do not have permission to browse databases',
+  );
+  expect(screen.queryByRole('list')).not.toBeInTheDocument();
 });
 
 it('keeps database information inaccessible to an ordinary member', async () => {

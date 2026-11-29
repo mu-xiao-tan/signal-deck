@@ -119,7 +119,7 @@ function Explorer({
     table && showsFields
       ? [
           {
-            label: t('settings.title', { defaultValue: 'System settings' }),
+            label: t('settings.title'),
             to: pathname.replace(/\/[^/]+\/?$/u, '') || '/',
           },
           {

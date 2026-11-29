@@ -31,7 +31,7 @@ describe('app client routes', () => {
     );
   });
 
-  it('keeps workflow and process pages in System settings in a fresh application', () => {
+  it('keeps workflow and process pages in Application settings in a fresh application', () => {
     const processPages = pagePaths(resolveRoutes().routes).filter((path) =>
       /\/(?:workflows|processes)(?:\/|$)/.test(path),
     );
@@ -111,7 +111,7 @@ describe('app client routes', () => {
       { name: 'settingsPermissionCheck', authorizedAs: 'unrestricted' },
       { name: 'workflowDefinitions', authorizedAs: 'unrestricted' },
       { name: 'workflowExecutions', authorizedAs: 'unrestricted' },
-      { name: 'databaseExplorer', authorizedAs: 'database-explorer' },
+      { name: 'databaseExplorer', authorizedAs: 'unrestricted' },
       // Personal settings belong to whoever is signed in, so they stay out of page authorization.
       { name: 'personalSettingsHome', authorizedAs: null },
       { name: 'personalProfile', authorizedAs: null },
@@ -119,7 +119,7 @@ describe('app client routes', () => {
     ]);
   });
 
-  it('registers Users, Roles and permissions and database browsing in System settings', async () => {
+  it('registers Users, Roles and permissions and database browsing under /settings', async () => {
     expect(
       pagePaths(resolveRoutes().routes).filter((path) =>
         path.startsWith('/settings'),
