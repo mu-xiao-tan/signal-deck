@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: 1.32.2
+        version: 1.32.2(zod@4.6.7)
       '@nocobase/app-cli':
         specifier: 1.0.0-beta.41
         version: 1.0.0-beta.41(@nocobase/app-server@5.0.0-beta.12(5fe9ff8c9d5829abc4360f1f720b70bc))(@nocobase/db@1.0.0-beta.31(mysql2@3.24.6(@types/node@24.19.4))(pg-query-stream@4.17.1(pg@8.23.1))(pg@8.23.1)(tedious@20.4.3))(@nocobase/dev-config@0.1.0-beta.26(4f0861e999288f64d3100c26e45b274a))(@types/node@24.19.4)(prettier@3.10.1)(tar@7.5.24)(tsc-alias@1.9.12)(tsx@4.23.15)(typescript@6.0.3)(vite@6.4.6(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))

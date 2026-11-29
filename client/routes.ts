@@ -1,5 +1,5 @@
 import databaseExplorerRoutes from './pages/settings/database-explorer/routes.js';
-import { Home } from 'lucide-react';
+import { ClipboardList, Home } from 'lucide-react';
 import personalSettingsRoutes from './pages/me/routes.js';
 import workflowSettingsRoutes from './pages/settings/workflows/routes.js';
 import settingsShellRoutes from './pages/settings/shell-routes.js';
@@ -19,6 +19,26 @@ const appRoutes: AppClientRouteContribution = defineAppRoutes([
     name: 'home',
     navigation: { title: 'navigation.home', icon: Home },
     path: '/',
+  },
+  {
+    name: 'reported-tasks',
+    path: '/tasks',
+    auth: 'required',
+    authz: {
+      resource: { type: 'page', id: 'signalDeck.taskReporting' },
+      action: 'access',
+    },
+    navigation: { title: 'taskReporting.pageTitle', icon: ClipboardList },
+    componentLoader: () => import('./pages/tasks/index.js'),
+    children: [
+      {
+        name: 'reported-task-detail',
+        path: ':taskId',
+        breadcrumb: { title: 'taskReporting.detail' },
+        presentation: { kind: 'child-page' },
+        componentLoader: () => import('./pages/tasks/detail.js'),
+      },
+    ],
   },
   {
     auth: 'guest',

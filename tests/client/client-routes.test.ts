@@ -67,11 +67,17 @@ describe('app client routes', () => {
     // The landing page opted out of page authorization, so they are reachable by every signed-in user.
     expect(pageAuthorizations(resolved.routes)).toEqual([
       { name: 'home', authorizedAs: null },
+      { name: 'reported-tasks', authorizedAs: 'signalDeck.taskReporting' },
+      {
+        name: 'reported-task-detail',
+        authorizedAs: 'signalDeck.taskReporting',
+      },
       { name: 'settingsHome', authorizedAs: null },
       { name: 'settingsUsers', authorizedAs: 'user:*' },
       { name: 'settingsUserCreate', authorizedAs: 'user:*' },
       { name: 'settingsUser', authorizedAs: 'user:*' },
       { name: 'settingsUserEdit', authorizedAs: 'user:*' },
+      { name: 'userInvitations', authorizedAs: 'user:*' },
       {
         name: 'settingsRoles',
         authorizedAs: 'settings:authorization.permission-sets',
@@ -108,6 +114,7 @@ describe('app client routes', () => {
       { name: 'databaseExplorer', authorizedAs: 'database-explorer' },
       // Personal settings belong to whoever is signed in, so they stay out of page authorization.
       { name: 'personalSettingsHome', authorizedAs: null },
+      { name: 'personalProfile', authorizedAs: null },
       { name: 'personalAppearance', authorizedAs: null },
     ]);
   });
@@ -123,6 +130,7 @@ describe('app client routes', () => {
       '/settings/users/create',
       '/settings/users/:userId',
       '/settings/users/:userId/edit',
+      '/settings/user-invitations',
       '/settings/roles',
       '/settings/roles/create',
       '/settings/roles/:key/edit',

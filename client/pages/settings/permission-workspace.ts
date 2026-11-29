@@ -7,5 +7,21 @@ import type { PermissionWorkspaceSelection } from '@nocobase/app-plugin-authoriz
  * .agents/skills/nocobase-app-development/references/authorization.md for the role editor example.
  */
 export const permissionWorkspaceSelection: PermissionWorkspaceSelection = {
-  business: [],
+  business: [
+    {
+      type: 'composite',
+      id: 'signalDeck.taskReporting',
+      actions: ['view', 'start', 'finish'],
+      actionDescriptions: {
+        view: { key: 'taskReporting.viewDescription' },
+        start: { key: 'taskReporting.startDescription' },
+        finish: { key: 'taskReporting.finishDescription' },
+      },
+      scopeTitles: {
+        reportedTasks: { key: 'taskReporting.tasks' },
+        taskReports: { key: 'taskReporting.reports' },
+      },
+    },
+  ],
+  pages: { 'reported-tasks': { primary: ['signalDeck.taskReporting'] } },
 };

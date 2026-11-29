@@ -44,7 +44,7 @@ const clientPlugins: AppClientPlugins = defineClientPlugins([
   restrictionRules(),
   databaseExplorer(),
   users(),
-  apiKeys({ routes: false }),
+  apiKeys(),
   i18n(),
   auditLabels(),
   notificationInApp({ inboxRoute: false, headerButton: false }),
