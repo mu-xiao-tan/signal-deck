@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import { SidebarFooter } from '#components/ui/sidebar';
@@ -42,29 +42,23 @@ function repositoryLink(value: string | undefined): string | undefined {
 }
 
 const itemClass =
-  'flex min-h-14 min-w-0 items-center gap-3 rounded-md px-3 py-2';
+  'flex min-h-14 min-w-0 items-center justify-between gap-3 rounded-md bg-muted px-3 py-2';
 
 /** 展开侧栏和手机导航共用的当前软件信息。 */
 export function AppSidebarFooter(): ReactElement {
   const software = (
-    <>
-      <ShieldCheck
-        aria-hidden='true'
-        className='size-4 shrink-0 text-sidebar-foreground/75'
-      />
-      <span className='grid min-w-0 gap-1'>
-        <span className='truncate text-sm leading-tight font-semibold'>
-          {softwareName}
-        </span>
-        <span className='truncate text-xs leading-tight text-muted-foreground'>
-          {`v${version}`}
-        </span>
+    <span className='grid min-w-0 gap-1'>
+      <span className='truncate text-sm leading-tight font-semibold'>
+        {softwareName}
       </span>
-    </>
+      <span className='truncate text-xs leading-tight text-muted-foreground'>
+        {`v${version}`}
+      </span>
+    </span>
   );
 
   return (
-    <SidebarFooter className='shrink-0 overflow-hidden border-t border-sidebar-border px-3 py-2 text-sidebar-foreground'>
+    <SidebarFooter className='shrink-0 px-3 py-2 text-sidebar-foreground'>
       {href ? (
         <a
           aria-label={`${softwareName} v${version}`}
@@ -74,6 +68,10 @@ export function AppSidebarFooter(): ReactElement {
           target='_blank'
         >
           {software}
+          <ArrowUpRight
+            aria-hidden='true'
+            className='size-3.5 shrink-0 text-muted-foreground'
+          />
         </a>
       ) : (
         <div className={itemClass}>{software}</div>

@@ -21,9 +21,9 @@ it('prefers the release site when a repository is also configured', async () => 
     await import('../../client/layouts/components/sidebar-footer.js');
   render(<AppSidebarFooter />);
 
-  expect(
-    screen.getByRole('link', { name: 'Example App v1.4.0' }),
-  ).toHaveAttribute('href', 'https://example.test/releases');
+  const link = screen.getByRole('link', { name: 'Example App v1.4.0' });
+  expect(link).toHaveAttribute('href', 'https://example.test/releases');
+  expect(link.querySelector('.lucide-arrow-up-right')).toBeInTheDocument();
 });
 
 it('shows the software and version as plain text without a usable URL', async () => {
@@ -37,9 +37,10 @@ it('shows the software and version as plain text without a usable URL', async ()
   }));
   const { AppSidebarFooter } =
     await import('../../client/layouts/components/sidebar-footer.js');
-  render(<AppSidebarFooter />);
+  const { container } = render(<AppSidebarFooter />);
 
   expect(screen.getByText('internal-app', { exact: true })).toBeVisible();
   expect(screen.getByText('v1.2.0', { exact: true })).toBeVisible();
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  expect(container.querySelector('svg')).not.toBeInTheDocument();
 });
