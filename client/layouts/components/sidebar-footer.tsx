@@ -53,10 +53,10 @@ export function AppSidebarFooter(): ReactElement {
         className='size-4 shrink-0 text-sidebar-foreground/75'
       />
       <span className='grid min-w-0 gap-1'>
-        <span className='truncate text-base leading-tight font-semibold'>
+        <span className='truncate text-sm leading-tight font-semibold'>
           {softwareName}
         </span>
-        <span className='truncate text-sm leading-tight text-muted-foreground'>
+        <span className='truncate text-xs leading-tight text-muted-foreground'>
           {`v${version}`}
         </span>
       </span>
