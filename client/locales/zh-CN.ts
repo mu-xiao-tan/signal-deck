@@ -14,6 +14,19 @@ const zhCN: AppResource = {
   signalDeckHome: {
     description: '轻量状态展示与个人提醒平台。',
   },
+  taskReporting: {
+    tasks: '任务上报',
+    reports: '对话轮次',
+    view: '查看',
+    start: '开始',
+    finish: '上报结果',
+    viewDescription: '查看自己的任务和对话轮次。',
+    startDescription: '登记新任务或开始下一轮对话。',
+    finishDescription: '提交本轮结果，并可同时结单。',
+    reporter: 'AI 任务上报',
+    reporterDescription: '允许开始和结束上报，不允许查询任务列表。',
+    role: '任务上报员',
+  },
   profile: {
     title: '个人资料',
     description: '维护你在此应用中显示的名称和头像。',

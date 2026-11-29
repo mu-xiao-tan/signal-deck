@@ -19,6 +19,19 @@ const enUS = {
   signalDeckHome: {
     description: 'A lightweight status board and personal alerting platform.',
   },
+  taskReporting: {
+    tasks: 'Task reporting',
+    reports: 'Conversation turns',
+    view: 'View',
+    start: 'Start',
+    finish: 'Report result',
+    viewDescription: 'Read your own tasks and conversation turns.',
+    startDescription: 'Register a new task or start another conversation turn.',
+    finishDescription: 'Report a turn result and optionally close its task.',
+    reporter: 'AI task reporter',
+    reporterDescription: 'Start turns and submit results without listing tasks.',
+    role: 'Task reporter',
+  },
   profile: {
     title: 'Profile',
     description: 'Manage the name and avatar shown in this application.',
