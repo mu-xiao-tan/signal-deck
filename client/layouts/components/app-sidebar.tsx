@@ -96,6 +96,7 @@ export function AppSidebar({
 }): ReactElement {
   const { t } = useTranslation();
   const { isMobile, openMobile, setOpenMobile, state } = useSidebar();
+  const compact = !isMobile && state === 'collapsed';
   // A sheet left open on a phone must not reappear when the window narrows again after widening.
   useEffect(() => {
     if (!isMobile && openMobile) setOpenMobile(false);
@@ -103,7 +104,7 @@ export function AppSidebar({
 
   const header = (
     <SidebarHeader className='h-16 shrink-0 flex-row items-center justify-between border-b border-sidebar-border px-5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0'>
-      <AppBrand compact={state === 'collapsed' && !isMobile} />
+      <AppBrand compact={compact} />
       {isMobile ? (
         <Button
           aria-label={t('navigation.close', {
@@ -126,7 +127,7 @@ export function AppSidebar({
       <SidebarContent className='app-navigation group-data-[collapsible=icon]:overflow-y-auto'>
         {children}
       </SidebarContent>
-      {footer}
+      {compact ? null : footer}
     </>
   );
 

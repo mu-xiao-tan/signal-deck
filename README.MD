@@ -4,7 +4,7 @@
 
 产品范围、数据接入、面板、预警及分阶段验收见[需求分析与实施规划](docs/requirements.md)；品牌标志和使用约定见[品牌与界面设计](docs/ui/design-system.md)。
 
-应用底座取自 [nocobase-app-starter 主线 `f7c6e58`](https://github.com/mu-xiao-tan/nocobase-app-starter/commit/f7c6e58c054ebbbfe0f1310200e0ee01908b2950)，官方 NocoBase Default 基线仍为 `2.0.0-beta.6`。底座提供登录、邀请、用户管理、角色权限、个人资料、头像裁剪、账号安全和语言外观偏好。默认关闭公开注册；未配置邮件时，管理员可以私下分享邀请链接。
+应用底座已同步至 [nocobase-app-starter v0.2.1（`2a5d0c4`）](https://github.com/mu-xiao-tan/nocobase-app-starter/commit/2a5d0c4667511ccd57d771c4b50ff7cabf8e3cd5)，官方 NocoBase Default 基线仍为 `2.0.0-beta.6`。底座提供登录、邀请、用户管理、角色权限、个人资料、头像裁剪、账号安全和语言外观偏好。默认关闭公开注册；未配置邮件时，管理员可以私下分享邀请链接。侧栏页脚显示的是信号台自己的软件版本，而不是模板或框架版本。
 
 ## Upgrade this application
 

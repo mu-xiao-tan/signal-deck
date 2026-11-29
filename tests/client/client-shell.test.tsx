@@ -96,6 +96,9 @@ describe('application shell', () => {
     expect(
       within(sidebar()).queryByRole('link', { name: 'NocoBase' }),
     ).not.toBeInTheDocument();
+    expect(
+      within(sidebar()).getByRole('link', { name: /^Signal Deck v/u }),
+    ).toHaveAttribute('href', 'https://github.com/mu-xiao-tan/signal-deck');
     // shadcn's edge rail, with a translated label in place of its built-in one.
     expect(
       screen.getByRole('button', { name: 'Expand or collapse navigation' }),
@@ -210,6 +213,9 @@ describe('application shell', () => {
       'src',
       '/main/assets/favicon.svg',
     );
+    expect(
+      within(sidebar).queryByRole('link', { name: /^Signal Deck v/u }),
+    ).not.toBeInTheDocument();
 
     // The edge rail switches the mode back.
     fireEvent.click(
@@ -225,6 +231,9 @@ describe('application shell', () => {
       'src',
       '/main/assets/signal-deck-lockup.svg',
     );
+    expect(
+      within(sidebar).getByRole('link', { name: /^Signal Deck v/u }),
+    ).toBeVisible();
   });
 
   it('opens and closes the mobile navigation without changing the route', async () => {
@@ -250,6 +259,9 @@ describe('application shell', () => {
     expect(
       within(drawer).queryByText(/^Based on the .+ template v/),
     ).not.toBeInTheDocument();
+    expect(
+      within(drawer).getByRole('link', { name: /^Signal Deck v/u }),
+    ).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Close navigation' }));
     await waitFor(() =>
       expect(
