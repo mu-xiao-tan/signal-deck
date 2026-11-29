@@ -128,14 +128,23 @@ describe('shell translations', () => {
     expect(
       screen.getByRole('navigation', { name: 'Breadcrumb' }),
     ).toHaveTextContent('Overview');
+    const version = within(
+      screen.getByRole('link', { name: /^Signal Deck v/u }),
+    ).getByText(/^v\d/u).textContent;
     await act(() => runtime.changeLanguage('zh-CN'));
     expect(screen.getByRole('navigation', { name: '面包屑' })).toBeVisible();
     expect(
       screen.getByRole('button', { name: '展开或收起导航' }),
     ).toHaveAttribute('title', '展开或收起导航');
+    expect(
+      screen.getByRole('link', { name: `信号台 ${version}` }),
+    ).toBeVisible();
     await act(() => runtime.changeLanguage('en-US'));
     expect(
       screen.getByRole('navigation', { name: 'Breadcrumb' }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('link', { name: `Signal Deck ${version}` }),
     ).toBeVisible();
   });
 });

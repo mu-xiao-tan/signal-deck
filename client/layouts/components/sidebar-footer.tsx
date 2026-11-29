@@ -1,3 +1,4 @@
+import { useTranslation } from '@nocobase/i18n/client';
 import { ArrowUpRight } from 'lucide-react';
 import type { ReactElement } from 'react';
 
@@ -16,7 +17,7 @@ type SoftwareManifest = {
 const { name, displayName, version, homepage, repository }: SoftwareManifest =
   manifest;
 
-const softwareName = displayName?.trim() || name;
+const defaultSoftwareName = displayName?.trim() || name;
 const repositoryUrl =
   typeof repository === 'string' ? repository : repository?.url;
 const href = webUrl(homepage)?.href ?? repositoryLink(repositoryUrl);
@@ -46,6 +47,8 @@ const itemClass =
 
 /** 展开侧栏和手机导航共用的当前软件信息。 */
 export function AppSidebarFooter(): ReactElement {
+  const { t } = useTranslation();
+  const softwareName = t('app.title', { defaultValue: defaultSoftwareName });
   const software = (
     <span className='grid min-w-0 gap-1'>
       <span className='truncate text-sm leading-tight font-semibold'>

@@ -25,7 +25,7 @@ Navigation groups retain their expanded or collapsed state while the navigation 
 从底座新建项目时，完成以下品牌替换后再交付：
 
 - **后台左上角**：使用[应用品牌资产](../../docs/ui/design-system.md)。展开时使用图形与字标合一的横版标志，折叠时只显示独立图标。复用 [AppBrand](../../client/layouts/components/app-brand.tsx)，保留品牌链接的本地化无障碍名称。
-- **后台左下角**：展开的桌面侧栏和手机导航用随主题变化的浅底色块展示软件信息，不加顶部分隔线。名称（`package.json` 的 `displayName`，未设则用 `name`）与导航正文同字号，下一行用次要色和小一档字号展示 `version`。`homepage` 优先，否则使用项目的 HTTP(S) 仓库地址；仅有可用链接时整块可点击并显示右侧箭头。桌面折叠时不渲染。这里不展示 `nocobase.defaultTemplateVersion` 或框架宣传。
+- **后台左下角**：展开的桌面侧栏和手机导航用随主题变化的浅底色块展示软件信息，不加顶部分隔线。名称使用当前界面语言的 `app.title`，缺少翻译时回退到 `package.json` 的 `displayName` 或 `name`；名称与导航正文同字号，下一行用次要色和小一档字号展示 `version`。`homepage` 优先，否则使用项目的 HTTP(S) 仓库地址；仅有可用链接时整块可点击并显示右侧箭头。桌面折叠时不渲染。这里不展示 `nocobase.defaultTemplateVersion` 或框架宣传。
 - **登录页**：用实际项目名称、用途和功能说明替换 NocoBase 的通用宣传标题、说明及卖点；没有对应内容的宣传区块可省略。按项目支持的语言在应用自己的 locale 文件中覆盖文案，保留原有登录流程。
 - **验收**：在浏览器检查浅色和深色下的桌面侧栏、手机导航及登录页，确认标志与项目一致，页脚显示软件版本，且只在配置可用地址时可以点击。
 
