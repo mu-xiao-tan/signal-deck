@@ -23,6 +23,7 @@ import {
   AppSidebarProvider,
   AppSidebarToggle,
 } from './components/app-sidebar.js';
+import { AppSidebarFooter } from './components/sidebar-footer.js';
 import { NavigationMenu } from './components/navigation-menu.js';
 import { HeaderActions } from './components/header-actions.js';
 import { SettingsBack } from './components/settings-back.js';
@@ -100,8 +101,7 @@ export function AppLayout({
       <RouteTreeProvider routes={routes} access={access}>
         <PageBreadcrumbProvider>
           <AppSidebarProvider>
-            {/* 通用底座默认不展示框架推广；具体项目可按需使用侧栏的 footer 插槽。 */}
-            <AppSidebar label={navigationLabel}>
+            <AppSidebar label={navigationLabel} footer={<AppSidebarFooter />}>
               {inSettings ? <SettingsBack /> : null}
               {inPersonalSettings ? <PersonalSettingsIdentity /> : null}
               <NavigationMenu

@@ -18,8 +18,6 @@ The header's right-hand area (`components/header-actions.tsx`) renders the heade
 
 `client/lib/navigation-transform.ts` is the application-owned hook for customizing the permission-filtered navigation tree. The shared sidebar supports static section labels with direct links as well as collapsible groups.
 
-通用底座默认不挂载侧栏页脚，桌面展开、折叠和手机导航均不展示 NocoBase 宣传语及模板版本。具体项目如需在这里展示自己的应用信息，使用 `AppSidebar` 的 `footer` 插槽，不恢复框架宣传。
-
 Navigation groups retain their expanded or collapsed state while the navigation tree stays mounted. Selecting a new page expands its ancestor groups without collapsing other groups; users can still collapse the active group manually.
 
 ## 新项目品牌
@@ -27,8 +25,9 @@ Navigation groups retain their expanded or collapsed state while the navigation 
 从底座新建项目时，完成以下品牌替换后再交付：
 
 - **后台左上角**：使用[应用品牌资产](../../docs/ui/design-system.md)。展开时使用图形与字标合一的横版标志，折叠时只显示独立图标。复用 [AppBrand](../../client/layouts/components/app-brand.tsx)，保留品牌链接的本地化无障碍名称。
+- **后台左下角**：展开的桌面侧栏和手机导航用随主题变化的浅底色块展示软件信息，不加顶部分隔线。名称使用当前界面语言的 `app.title`，缺少翻译时回退到 `package.json` 的 `displayName` 或 `name`；名称与导航正文同字号，下一行用次要色和小一档字号展示 `version`。`homepage` 优先，否则使用项目的 HTTP(S) 仓库地址；仅有可用链接时整块可点击并显示右侧箭头。桌面折叠时不渲染。这里不展示 `nocobase.defaultTemplateVersion` 或框架宣传。
 - **登录页**：用实际项目名称、用途和功能说明替换 NocoBase 的通用宣传标题、说明及卖点；没有对应内容的宣传区块可省略。按项目支持的语言在应用自己的 locale 文件中覆盖文案，保留原有登录流程。
-- **验收**：在浏览器检查浅色与深色下展开、折叠的侧栏，以及桌面和手机登录页，确认标志清晰、品牌文字与项目一致，且没有残留的模板宣传文案。
+- **验收**：在浏览器检查浅色和深色下的桌面侧栏、手机导航及登录页，确认标志与项目一致，页脚显示软件版本，且只在配置可用地址时可以点击。
 
 ## Account menu and session
 
